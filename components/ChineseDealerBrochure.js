@@ -11,6 +11,7 @@ import styles from "./ChineseDealerBrochure.module.css";
 
 const specRows = [
   { key: "dimensions", label: { CN: "车身尺寸", EN: "Size" }, marker: "MM" },
+  { key: "wheelbase", label: { CN: "轴距", EN: "Wheelbase" }, marker: "MM" },
   { key: "tireSize", label: { CN: "轮胎尺寸", EN: "Tires" }, marker: "R20" },
   { key: "price", label: { CN: "售价", EN: "Price" }, marker: "$" },
   { key: "warranty", label: { CN: "质保", EN: "Warranty" }, marker: "6Y" },
@@ -357,9 +358,9 @@ function PromotionTemplate({ brochure, language, onUpdate, onReplaceImage }) {
         <EditableText value={getLocalizedValue(brochure.heading, language)} ariaLabel="Promotion list heading" className={styles.promotionHeading} onChange={value => updateField("heading", value)} />
       </header>
 
-      <section className={styles.promotionVehicleList}>
+      <section className={styles.promotionVehicleList} style={{ gridTemplateRows: `repeat(${brochure.vehicles.length}, minmax(0, 1fr))` }}>
         {brochure.vehicles.map((vehicle, index) => (
-          <article className={styles.promotionVehicle} key={vehicle.id}>
+          <article className={styles.promotionVehicle} data-vehicle-id={vehicle.id} key={vehicle.id}>
             <div className={styles.promotionVisual}>
               <span className={styles.promotionVehicleNumber}>{String(index + 1).padStart(2, "0")}</span>
               <EditableText value={getLocalizedValue(vehicle.name, language)} ariaLabel={`${vehicle.image.label} model name`} className={styles.promotionVehicleName} onChange={value => updateVehicle(vehicle.id, "name", value)} />
@@ -581,7 +582,7 @@ export default function ChineseDealerBrochure() {
         windowHeight: brochureRef.current.scrollHeight,
       });
 
-      const pdfHeight = templateId === "promotionList" ? 474 : 297;
+      const pdfHeight = templateId === "promotionList" ? 560 : 297;
       const pdf = new jsPDF({
         orientation: "portrait",
         unit: "mm",
@@ -782,7 +783,7 @@ export default function ChineseDealerBrochure() {
                 <i aria-hidden="true" />
                 {brochureLanguage === "CN" ? `正在编辑 ${isSingleVehicle ? currentVehicle.label : "Promotion List"}` : `Editing ${isSingleVehicle ? currentVehicle.label : "Promotion List"}`}
               </span>
-              <span className={styles.dimensionBadge}>{templateId === "promotionList" ? "210 × 474 mm" : "A4 · 210 × 297 mm"}</span>
+              <span className={styles.dimensionBadge}>{templateId === "promotionList" ? "210 × 560 mm" : "A4 · 210 × 297 mm"}</span>
             </div>
           </div>
 
@@ -804,7 +805,7 @@ export default function ChineseDealerBrochure() {
                 <div className={styles.bottomAccent} />
 
                 <header className={styles.header}>
-                  <EditableText value={currentCopy.title} ariaLabel="Brochure title" className={`${styles.title} ${selectedVehicleId !== "tiggo9" ? styles.compactTitle : ""}`} multiline onChange={updateTitle} />
+                  <EditableText value={currentCopy.title} ariaLabel="Brochure title" className={`${styles.title} ${selectedVehicleId !== "tiggo9" ? styles.compactTitle : ""} ${selectedVehicleId === "tiggo9_2wd" ? styles.shortTitle : ""}`} multiline onChange={updateTitle} />
                   <img className={styles.logo} src={currentVehicle.logo} alt="Chery Carloha logo" />
                 </header>
 
@@ -839,6 +840,7 @@ export default function ChineseDealerBrochure() {
 
                   <ImageSlot
                     image={heroImage}
+                    fit={heroImage.fit ?? "cover"}
                     imageShiftY={heroImage.shiftY ?? 0}
                     className={styles.heroImage}
                     dragIndex={0}
@@ -860,6 +862,7 @@ export default function ChineseDealerBrochure() {
                       <ImageSlot
                         key={image.id}
                         image={image}
+                        fit={image.fit ?? "cover"}
                         imageShiftY={image.shiftY ?? 0}
                         dragIndex={imageIndex}
                         dropIndex={imageIndex}

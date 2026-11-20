@@ -687,6 +687,10 @@
   object-fit: contain;
 }
 
+.shortTitle {
+  min-height: 36px;
+}
+
 .warrantyTagline {
   display: flex;
   justify-content: center;
@@ -927,7 +931,7 @@
 
 .promotionPageShell,
 .promotionPage {
-  height: 1792px;
+  height: 2117px;
 }
 
 .promotionPage {
@@ -1036,7 +1040,6 @@
   z-index: 1;
   display: grid;
   flex: 1 1 auto;
-  grid-template-rows: repeat(8, minmax(0, 1fr));
   gap: 8px;
   min-height: 0;
 }
@@ -1120,11 +1123,11 @@
 
 /* Arrizo5 car fills more of its image frame than other vehicles —
    scale it down visually so the perceived size matches siblings */
-.promotionVehicle:nth-child(5) .imageCanvas {
+.promotionVehicle[data-vehicle-id="promo-arrizo5"] .imageCanvas {
   transform: translate(-50%, -50%) scale(0.85);
 }
 
-.promotionVehicle:nth-child(8) .promoImageLogo {
+.promotionVehicle[data-vehicle-id="promo-icaurv23"] .promoImageLogo {
   width: 70px;
 }
 
@@ -1312,7 +1315,7 @@
   }
 
   @page promotion-poster {
-    size: 210mm 474mm;
+    size: 210mm 560mm;
     margin: 0;
   }
 
@@ -1368,7 +1371,7 @@
 
   .promotionPageShell,
   .promotionPage {
-    height: 474mm;
+    height: 560mm;
   }
 
   .replaceButton {
@@ -1470,7 +1473,7 @@
   }
 
   .exportingShell.promotionPageShell {
-    height: 1792px;
+    height: 2117px;
   }
 
   .exportingShell .a4Page {
