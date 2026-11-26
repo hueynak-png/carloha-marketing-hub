@@ -9,7 +9,7 @@
   width: auto;
   gap: 12px;
   margin-top: 0;
-  font-family: Inter, Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .assistant.open {
@@ -17,30 +17,38 @@
 }
 
 .launcher {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 56px;
-  min-width: 56px;
-  min-height: 56px;
+  width: 52px;
+  min-width: 52px;
+  min-height: 52px;
   padding: 0;
-  background: var(--orange-action);
-  border: 0;
-  border-radius: 999px;
-  box-shadow: 0 18px 40px rgba(148, 65, 20, 0.24);
+  background: var(--ink-action);
+  border: 1px solid var(--ink-action-hover);
+  border-radius: 12px;
+  box-shadow: 0 10px 24px rgba(20, 21, 24, 0.22);
   color: #ffffff;
   cursor: pointer;
   text-align: center;
+  transition: border-color 0.15s ease, transform 0.15s ease;
 }
 
-.launcher::after {
-  content: "?";
-  font-size: 22px;
-  font-weight: 900;
-  line-height: 1;
+.launcher:hover {
+  border-color: var(--orange-action);
 }
 
-.launcher span,
-.launcher strong {
+.launcherAccentDot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--orange-action);
+}
+
+.srText {
   display: none;
 }
 
@@ -48,9 +56,9 @@
   width: 100%;
   overflow: hidden;
   background: #ffffff;
-  border: 1px solid #f1d7c8;
-  border-radius: 22px;
-  box-shadow: 0 22px 70px rgba(80, 40, 15, 0.18);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  box-shadow: 0 22px 56px rgba(20, 21, 24, 0.18);
 }
 
 .header {
@@ -58,39 +66,42 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 14px;
-  background: linear-gradient(135deg, #fff7f1, #ffffff);
-  border-bottom: 1px solid #f1e1d6;
+  padding: 14px 16px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--line);
 }
 
 .kicker {
   margin: 0 0 2px;
-  color: #dd5612;
+  color: var(--orange-dark);
+  font-family: var(--font-display);
   font-size: 11px;
-  font-weight: 900;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .header h2 {
   margin: 0;
-  color: #1f2933;
+  color: var(--text);
+  font-family: var(--font-display);
   font-size: 16px;
+  font-weight: 600;
 }
 
 .closeButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  background: #ffffff;
-  border: 1px solid #f1d7c8;
-  border-radius: 999px;
-  color: #4b5563;
+  width: 32px;
+  height: 32px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text-soft);
   cursor: pointer;
   font-size: 18px;
-  font-weight: 800;
+  font-weight: 500;
 }
 
 .messages {
@@ -100,7 +111,7 @@
   max-height: 340px;
   overflow: auto;
   padding: 12px;
-  background: #fffaf7;
+  background: var(--surface-subtle);
 }
 
 .messageBlock {
@@ -112,8 +123,8 @@
   min-width: 0;
   max-width: 94%;
   padding: 11px 13px;
-  border-radius: 16px;
-  color: #24303d;
+  border-radius: 8px;
+  color: var(--text);
   font-size: 13px;
   line-height: 1.45;
   overflow-wrap: anywhere;
@@ -124,12 +135,12 @@
 .assistantMessage {
   justify-self: start;
   background: #ffffff;
-  border: 1px solid #f0ded3;
+  border: 1px solid var(--line);
 }
 
 .userMessage {
   justify-self: end;
-  background: var(--orange-action);
+  background: var(--ink-action);
   color: #ffffff;
 }
 
@@ -138,14 +149,15 @@
   gap: 8px;
   max-width: 94%;
   padding: 10px 12px;
-  background: #fff5ee;
-  border: 1px solid #f1d7c8;
-  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
 }
 
 .sourcesCard strong {
-  color: #9a3412;
+  color: var(--orange-dark);
   font-size: 12px;
+  font-weight: 600;
 }
 
 .sourcesCard ul {
@@ -162,24 +174,25 @@
 }
 
 .sourcesCard span {
-  color: #9a3412;
+  color: var(--orange-dark);
+  font-family: var(--font-display);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 600;
   text-transform: uppercase;
 }
 
 .sourcesCard a,
 .sourcesCard em {
-  color: #24303d;
+  color: var(--text);
   font-size: 12px;
   font-style: normal;
-  font-weight: 700;
+  font-weight: 600;
   overflow-wrap: anywhere;
   text-decoration: none;
 }
 
 .sourcesCard small {
-  color: #6b7280;
+  color: var(--muted);
   font-size: 11px;
   overflow-wrap: anywhere;
 }
@@ -190,12 +203,12 @@
   min-width: 0;
   padding: 13px;
   background: #ffffff;
-  border: 1px solid #f0ded3;
-  border-radius: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
 }
 
 .draftCard strong {
-  color: #1f2933;
+  color: var(--text);
 }
 
 .draftCard dl {
@@ -210,15 +223,16 @@
 }
 
 .draftCard dt {
-  color: #7a8794;
+  color: var(--muted);
+  font-family: var(--font-display);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 600;
   text-transform: uppercase;
 }
 
 .draftCard dd {
   margin: 0;
-  color: #293644;
+  color: var(--text-soft);
   font-size: 13px;
   line-height: 1.35;
   overflow-wrap: anywhere;
@@ -227,25 +241,25 @@
 
 .draftCard p {
   margin: 0;
-  color: #9a3412;
+  color: var(--orange-dark);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .confirmButton {
   justify-self: start;
-  padding: 10px 13px;
+  padding: 9px 13px;
   background: var(--orange-action);
   border: 0;
-  border-radius: 12px;
+  border-radius: 6px;
   color: #ffffff;
   cursor: pointer;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .confirmButton:disabled {
-  background: #eeeeee;
-  color: #999999;
+  background: var(--surface-hover);
+  color: var(--muted);
   cursor: not-allowed;
 }
 
@@ -253,23 +267,28 @@
   display: grid;
   gap: 8px;
   padding: 0 12px 12px;
-  background: #fffaf7;
+  background: var(--surface-subtle);
 }
 
 .quickPrompts button {
   padding: 8px 10px;
   background: #ffffff;
-  border: 1px solid #f1d7c8;
-  border-radius: 999px;
-  color: #4b5563;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text-soft);
   cursor: pointer;
   font-size: 12px;
-  font-weight: 800;
-  line-height: 1.25;
+  font-weight: 500;
+  line-height: 1.3;
   overflow-wrap: anywhere;
   text-align: left;
   white-space: normal;
   word-break: break-word;
+}
+
+.quickPrompts button:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
 }
 
 .inputBar {
@@ -278,48 +297,49 @@
   gap: 8px;
   padding: 12px;
   background: #ffffff;
-  border-top: 1px solid #f1e1d6;
+  border-top: 1px solid var(--line);
 }
 
 .inputBar input {
   min-width: 0;
-  padding: 12px 13px;
-  border: 1px solid #f0ded3;
-  border-radius: 14px;
-  color: #202020;
+  padding: 11px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  color: var(--text);
   font: inherit;
 }
 
 .inputBar input:focus {
-  outline: 3px solid #ffe1d1;
+  outline: none;
+  box-shadow: var(--focus-ring);
   border-color: var(--orange-action);
 }
 
 .inputBar button {
-  padding: 11px 14px;
-  background: #202020;
+  padding: 10px 14px;
+  background: var(--ink-action);
   border: 0;
-  border-radius: 14px;
+  border-radius: 6px;
   color: #ffffff;
   cursor: pointer;
-  font-weight: 800;
+  font-weight: 500;
 }
 
 .inputBar button:disabled {
-  background: #aaaaaa;
+  background: var(--muted);
   cursor: wait;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 860px) {
   .assistant {
     right: 14px;
-    bottom: 14px;
+    bottom: 78px;
   }
 
   .launcher {
-    width: 48px;
-    min-width: 48px;
-    min-height: 48px;
+    width: 46px;
+    min-width: 46px;
+    min-height: 46px;
   }
 
   .assistant.open {

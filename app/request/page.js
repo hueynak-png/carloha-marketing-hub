@@ -1,3 +1,4 @@
+import Link from "next/link";
 import FaqSection from "../../components/FaqSection";
 import RequestForm from "../../components/RequestForm";
 import { CONTACT } from "../../lib/config";
@@ -15,17 +16,27 @@ export default async function RequestPage() {
   const materialTypes = [...new Set(materials.map(item => item["Material Type"]).filter(Boolean))];
 
   return (
-    <>
-      <h1 className="pageTitle">
-        <span className="en">{siteCopy.requestPage.title.EN}</span>
-        <span className="cn">{siteCopy.requestPage.title.CN}</span>
-      </h1>
+    <div className="portalPage">
+      <div className="compactPageHeader">
+        <div>
+          <span className="compactBreadcrumb">
+            <Link href="/">
+              <span className="en">Home</span>
+              <span className="cn">返回首页</span>
+            </Link>
+          </span>
+          <h1>
+            <span className="en">{siteCopy.requestPage.title.EN}</span>
+            <span className="cn">{siteCopy.requestPage.title.CN}</span>
+          </h1>
+          <p>
+            <span className="en">{siteCopy.requestPage.intro.EN}</span>
+            <span className="cn">{siteCopy.requestPage.intro.CN}</span>
+          </p>
+        </div>
+      </div>
 
-      <p className="muted en">{siteCopy.requestPage.intro.EN}</p>
-
-      <p className="muted cn">{siteCopy.requestPage.intro.CN}</p>
-
-      <section className="support-section highlight">
+      <section className="support-section">
         <h2>
           <span className="en">{siteCopy.requestPage.formTitle.EN}</span>
           <span className="cn">{siteCopy.requestPage.formTitle.CN}</span>
@@ -61,6 +72,6 @@ export default async function RequestPage() {
       </section>
 
       <FaqSection />
-    </>
+    </div>
   );
 }

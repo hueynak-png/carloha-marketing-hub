@@ -1,4 +1,6 @@
 import { siteCopy } from "../../lib/siteCopy";
+import { LI_AUTO_GUARDRAILS } from "../../lib/liAutoData";
+import GuidelinesClient from "../../components/GuidelinesClient";
 import Link from "next/link";
 
 export const metadata = {
@@ -6,46 +8,29 @@ export const metadata = {
   description: "Usage rules and guidelines for Carloha marketing materials. Learn how to properly use vehicle images, brand assets, and dealer resources.",
 };
 
-function GuidelineCards({ language }) {
-  return (
-    <div className={`guidelinesGrid ${language === "EN" ? "en" : "cn"}`}>
-      {siteCopy.guidelines.rules[language].map((item, index) => (
-        <article className="guidelineCard" key={item.title}>
-          <div className="guidelineCardTop">
-            <span className="guidelineNumber">{String(index + 1).padStart(2, "0")}</span>
-            <span className="guidelineLabel">{item.label}</span>
-          </div>
-          <h3>{item.title}</h3>
-          <p>{item.detail}</p>
-        </article>
-      ))}
-    </div>
-  );
-}
-
 export default function GuidelinesPage() {
   return (
-    <>
-      <section className="guidelinesHero">
+    <div className="portalPage">
+      <div className="compactPageHeader">
         <div>
-          <h1 className="pageTitle">
+          <span className="compactBreadcrumb">
+            <Link href="/">
+              <span className="en">Home</span>
+              <span className="cn">返回首页</span>
+            </Link>
+          </span>
+          <h1>
             <span className="en">{siteCopy.guidelines.title.EN}</span>
             <span className="cn">{siteCopy.guidelines.title.CN}</span>
           </h1>
-          <p className="muted en">{siteCopy.guidelines.intro.EN}</p>
-          <p className="muted cn">{siteCopy.guidelines.intro.CN}</p>
+          <p>
+            <span className="en">{siteCopy.guidelines.intro.EN}</span>
+            <span className="cn">{siteCopy.guidelines.intro.CN}</span>
+          </p>
         </div>
+      </div>
 
-      </section>
-
-      <section className="support-section highlight guidelines-section">
-        <div className="guidelinesSectionHeader">
-          <h2><span className="en">{siteCopy.guidelines.rulesTitle.EN}</span><span className="cn">{siteCopy.guidelines.rulesTitle.CN}</span></h2>
-        </div>
-
-        <GuidelineCards language="EN" />
-        <GuidelineCards language="CN" />
-      </section>
+      <GuidelinesClient liAutoGuardrails={LI_AUTO_GUARDRAILS} />
 
       <section className="guidelinesRequestCallout">
         <div>
@@ -58,6 +43,6 @@ export default function GuidelinesPage() {
           <span className="cn">{siteCopy.guidelines.noteAction.CN}</span>
         </Link>
       </section>
-    </>
+    </div>
   );
 }

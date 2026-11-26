@@ -1,7 +1,10 @@
+import Script from "next/script";
 import "./globals.css";
 import AppShell from "../components/AppShell";
 import PageTracker from "../components/PageTracker";
 import LangSync from "../components/LangSync";
+
+const LANG_INIT_SCRIPT = `(function(){try{if(localStorage.getItem("carloha_lang")==="CN"){var r=document.documentElement;r.dataset.lang="CN";r.lang="zh-CN";}}catch(e){}})();`;
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://carloha-marketing-hub.vercel.app";
 
@@ -42,8 +45,16 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" />
+      </head>
       <body>
+        <Script id="lang-init" strategy="beforeInteractive">
+          {LANG_INIT_SCRIPT}
+        </Script>
         <LangSync />
         <PageTracker />
         <AppShell>{children}</AppShell>

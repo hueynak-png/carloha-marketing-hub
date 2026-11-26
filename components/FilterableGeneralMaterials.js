@@ -23,7 +23,12 @@ function matchesMaterial(item, query) {
   return haystack.includes(query);
 }
 
-export default function FilterableGeneralMaterials({ materials }) {
+export default function FilterableGeneralMaterials({
+  materials,
+  embedded = false,
+  titleOverride,
+  introOverride,
+}) {
   const language = useLanguage();
   const [query, setQuery] = useState("");
   const normalizedQuery = query.trim().toLowerCase();
@@ -33,16 +38,22 @@ export default function FilterableGeneralMaterials({ materials }) {
     [materials, normalizedQuery]
   );
 
+  const headingText = titleOverride?.[language]
+    || (embedded
+      ? (language === "CN" ? "卡洛哈品牌与通用资料库" : "Carloha Brand & General Library")
+      : siteCopy.general.title[language]);
+  const introText = introOverride?.[language] || siteCopy.general.intro[language];
+
   return (
     <>
       <div className="pageHeaderWithSearch">
         <div>
-          <h1 className="pageTitle">
-            {siteCopy.general.title[language]}
-          </h1>
-          <p className="muted">
-            {siteCopy.general.intro[language]}
-          </p>
+          {embedded ? (
+            <h2 className="sectionHeadingTitle">{headingText}</h2>
+          ) : (
+            <h1 className="pageTitle">{headingText}</h1>
+          )}
+          <p className="muted">{introText}</p>
         </div>
         <ListingSearchPanel
           language={language}

@@ -2,8 +2,11 @@
 
 import { usePathname } from "next/navigation";
 import Footer from "./Footer";
-import Sidebar from "./Sidebar";
+import Topbar from "./Topbar";
+import MobileBottomNav from "./MobileBottomNav";
+import AssetActionSheet from "./AssetActionSheet";
 import MarketingAssistant from "./MarketingAssistant";
+import CommandPalette from "./CommandPalette";
 
 const standaloneRoutes = new Set(["/chinese-dealer-brochure"]);
 
@@ -17,12 +20,15 @@ export default function AppShell({ children }) {
 
   return (
     <div className="appShell">
-      <Sidebar />
+      <Topbar />
       <main className="mainContent">
         {children}
         <Footer />
       </main>
+      <MobileBottomNav />
+      <AssetActionSheet />
       <MarketingAssistant />
+      <CommandPalette />
     </div>
   );
 }

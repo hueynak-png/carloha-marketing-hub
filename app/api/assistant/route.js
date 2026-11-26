@@ -3,10 +3,12 @@ import { CONTACT, ASSISTANT_MODEL } from "../../../lib/config.js";
 import { buildAssistantIndex, getWikiEntries, retrieveAssistantContext } from "../../../lib/assistantIndex.js";
 import { recordAnalyticsEvent } from "../../../lib/analyticsStore.js";
 import { getGeneralMaterials, getVehicleMaterials } from "../../../lib/data.js";
-import { logError } from "../../../lib/logger.js";
+import { logError, logWarn } from "../../../lib/logger.js";
+import { checkRateLimit, getClientIp } from "../../../lib/rateLimit.js";
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
 const MAX_MESSAGES = 12;
+const ASSISTANT_RATE_LIMIT = { windowMs: 60_000, max: 12 };
 const FALLBACK_MODELS = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-3-flash-preview"];
 
 function isChinese(text = "") {
@@ -97,6 +99,7 @@ async function generateWithGemini(model, systemPrompt, conversationText) {
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(15_000),
       body: JSON.stringify({
         systemInstruction: {
           parts: [{ text: systemPrompt }],
@@ -129,6 +132,8 @@ async function generateWithGemini(model, systemPrompt, conversationText) {
 }
 
 export async function POST(request) {
+  const clientIp = getClientIp(request);
+
   let payload;
   try {
     payload = await request.json();
@@ -139,6 +144,20 @@ export async function POST(request) {
   const messages = cleanMessages(payload.messages);
   const lastUserMessage = [...messages].reverse().find(message => message.role === "user")?.content || "";
   const language = isChinese(lastUserMessage) ? "zh" : "en";
+
+  const rateLimit = checkRateLimit(`assistant:${clientIp}`, ASSISTANT_RATE_LIMIT);
+  if (!rateLimit.allowed) {
+    logWarn("Assistant rate limit hit", { clientIp, retryAfterMs: rateLimit.retryAfterMs });
+    return NextResponse.json(
+      {
+        error:
+          language === "zh"
+            ? "提问过于频繁，请稍后再试。"
+            : "Too many assistant requests. Please wait a moment and try again.",
+      },
+      { status: 429 }
+    );
+  }
 
   if (!messages.length) {
     return NextResponse.json({ error: "Please send a message." }, { status: 400 });

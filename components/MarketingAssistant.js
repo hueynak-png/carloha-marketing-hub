@@ -176,8 +176,15 @@ export default function MarketingAssistant() {
   return (
     <div className={`${styles.assistant} ${isOpen ? styles.open : ""}`}>
       <button className={styles.launcher} type="button" onClick={toggleAssistant} aria-label={t.launcherTitle}>
-        <span>{t.launcherSmall}</span>
-        <strong>{t.launcherTitle}</strong>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          <path d="M8 10h.01" />
+          <path d="M12 10h.01" />
+          <path d="M16 10h.01" />
+        </svg>
+        <span className={styles.launcherAccentDot} aria-hidden="true" />
+        <span className={styles.srText}>{t.launcherSmall}</span>
+        <strong className={styles.srText}>{t.launcherTitle}</strong>
       </button>
 
       {isOpen ? (
@@ -188,7 +195,7 @@ export default function MarketingAssistant() {
               <h2>{t.title}</h2>
             </div>
             <button className={styles.closeButton} type="button" onClick={toggleAssistant} aria-label={t.close}>
-              x
+              ×
             </button>
           </header>
 

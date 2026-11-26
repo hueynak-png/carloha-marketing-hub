@@ -14,11 +14,10 @@ export default function Sidebar() {
   const language = useLanguage();
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const showHowToUseOnMobile = pathname === "/";
-  const [homeItem, ...navItems] = siteCopy.sidebar.nav;
-  const activeItem = [homeItem, ...navItems].find(item => {
-    if (item.href === "/") return pathname === "/";
-    return pathname === item.href || pathname.startsWith(`${item.href}/`);
-  }) || homeItem;
+  const homeItem = siteCopy.sidebar.homeItem || siteCopy.sidebar.nav[0];
+  const brandPortals = siteCopy.sidebar.brandPortals || [];
+  const toolsNav = siteCopy.sidebar.toolsNav || [];
+  const allItems = [homeItem, ...brandPortals, ...toolsNav];
 
   useEffect(() => {
     setIsMobileNavOpen(false);
@@ -26,8 +25,33 @@ export default function Sidebar() {
 
   function isActive(item) {
     if (item.href === "/") return pathname === "/";
+    if (item.href === "/carloha") {
+      return (
+        pathname === "/carloha" ||
+        pathname.startsWith("/carloha/") ||
+        pathname === "/general" ||
+        pathname.startsWith("/general/")
+      );
+    }
+    if (item.href === "/chery") {
+      return (
+        pathname === "/chery" ||
+        pathname.startsWith("/chery/") ||
+        pathname === "/vehicles" ||
+        (pathname.startsWith("/vehicles/") && !pathname.startsWith("/vehicles/li-"))
+      );
+    }
+    if (item.href === "/liauto") {
+      return (
+        pathname === "/liauto" ||
+        pathname.startsWith("/liauto/") ||
+        pathname.startsWith("/vehicles/li-")
+      );
+    }
     return pathname === item.href || pathname.startsWith(`${item.href}/`);
   }
+
+  const activeItem = allItems.find(item => isActive(item)) || homeItem;
 
   function handleHomeClick() {
     setIsMobileNavOpen(false);
@@ -48,6 +72,15 @@ export default function Sidebar() {
       </Link>
 
       <LanguageToggle />
+
+      <button
+        type="button"
+        className="sidebarQuickSearch"
+        onClick={() => window.dispatchEvent(new CustomEvent("carloha:open-search"))}
+      >
+        <span>{language === "CN" ? "快速搜索" : "Quick Search"}</span>
+        <kbd>⌘K</kbd>
+      </button>
 
       <nav className="sidebarNav">
         <p className="sidebarNavLabel">
@@ -86,13 +119,35 @@ export default function Sidebar() {
             </span>
           </Link>
 
-          {navItems.map((item, index) => (
+          <p className="sidebarGroupLabel">
+            {siteCopy.sidebar.brandPortalsLabel[language]}
+          </p>
+
+          {brandPortals.map((item, index) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`sidebarNavItem ${item.theme === "liauto" ? "sidebarLiAutoItem" : ""} ${isActive(item) ? "active" : ""}`}
+            >
+              <span className="sidebarNavIndex">{item.code || String(index + 1).padStart(2, "0")}</span>
+              <span className="sidebarNavCopy">
+                <strong>{item[language]}</strong>
+                <small>{item[`${language}_HINT`]}</small>
+              </span>
+            </Link>
+          ))}
+
+          <p className="sidebarGroupLabel sidebarGroupDivider">
+            {siteCopy.sidebar.toolsLabel[language]}
+          </p>
+
+          {toolsNav.map((item, index) => (
             <Link
               key={item.href}
               href={item.href}
               className={`sidebarNavItem ${isActive(item) ? "active" : ""}`}
             >
-              <span className="sidebarNavIndex">{String(index + 1).padStart(2, "0")}</span>
+              <span className="sidebarNavIndex">{item.code || String(index + 4).padStart(2, "0")}</span>
               <span className="sidebarNavCopy">
                 <strong>{item[language]}</strong>
                 <small>{item[`${language}_HINT`]}</small>

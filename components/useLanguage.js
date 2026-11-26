@@ -8,12 +8,14 @@ function currentLanguage() {
 }
 
 export default function useLanguage() {
-  const [language, setLanguage] = useState(currentLanguage);
+  const [language, setLanguage] = useState("EN");
 
   useEffect(() => {
     function syncLanguage() {
       setLanguage(currentLanguage());
     }
+
+    syncLanguage();
 
     const observer = new MutationObserver(syncLanguage);
     observer.observe(document.documentElement, {

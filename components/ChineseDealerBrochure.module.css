@@ -263,6 +263,9 @@
 
 .languageToggle button:focus-visible,
 .downloadButton:focus-visible,
+.secondaryActionButton:focus-visible,
+.historyActions button:focus-visible,
+.promoOrderButtons button:focus-visible,
 .backLink:focus-visible,
 .savePrompt button:focus-visible,
 .replaceButton:focus-visible {
@@ -306,6 +309,36 @@
   background: #253044;
   color: #ffffff;
   box-shadow: 0 1px 3px rgba(16, 24, 39, 0.12);
+}
+
+.appBarActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.secondaryActionButton {
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid #cad4e0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1f2937;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.12s ease;
+}
+
+.secondaryActionButton:hover:not(:disabled) {
+  border-color: #9eabbc;
+  background: #f8fafc;
+}
+
+.secondaryActionButton:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 
 .downloadButton {
@@ -392,6 +425,130 @@
   display: grid;
   gap: 8px;
   margin-top: 10px;
+}
+
+.draftRow {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.draftBadge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 4px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.historyActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.historyActions button {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid #d5dde7;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.historyActions button:hover:not(:disabled) {
+  border-color: #9eabbc;
+  background: #f8fafc;
+}
+
+.historyActions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.promoManagerMeta {
+  margin-top: 10px;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.promoVehicleManager {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.promoVehicleManager li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid #e4e8ee;
+  border-radius: 8px;
+  background: #fbfcfd;
+}
+
+.promoVehicleManager label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+  color: #1e293b;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.promoVehicleManager label span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.promoOrderButtons {
+  display: inline-flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.promoOrderButtons button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid #d5dde7;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.promoOrderButtons button:hover:not(:disabled) {
+  border-color: #9eabbc;
+  background: #f1f5f9;
+}
+
+.promoOrderButtons button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .editMode {
@@ -1308,6 +1465,390 @@
   background: #f15a24;
 }
 
+.emptyUploadSlot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  border: 1px dashed #94a3b8;
+  border-radius: inherit;
+  background: #f8fafc;
+  color: #334155;
+  text-align: center;
+  cursor: pointer;
+}
+
+.emptyUploadSlot strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: #002D28;
+}
+
+.emptyUploadSlot span {
+  font-size: 11px;
+  color: #64748b;
+}
+
+/* Li Auto Flagship Sheet (A4, HQ-VI P62: solid #002D28 + #FFFFFF text, #CEA472 thin lines only) */
+.liAutoPage {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  background: #FFFFFF;
+}
+
+.liAutoHeader {
+  padding: 30px 38px 24px;
+  background: #002D28;
+  border-bottom: 2px solid #CEA472;
+  color: #FFFFFF;
+}
+
+.liAutoHeaderTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.liAutoEyebrow {
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  opacity: 0.85;
+}
+
+.liAutoBrandPill {
+  padding: 4px 10px;
+  border: 1px solid #CEA472;
+  border-radius: 999px;
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.liAutoTitle {
+  display: block;
+  color: #FFFFFF;
+  font-family: 'Manrope', 'Noto Sans SC', sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.18;
+}
+
+.liAutoTagline {
+  display: block;
+  margin-top: 8px;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  opacity: 0.92;
+}
+
+.liAutoBody {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  gap: 20px;
+  flex: 1 1 auto;
+  padding: 24px 38px 20px;
+}
+
+.liAutoVisualColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.liAutoHeroSlot {
+  height: 250px;
+  border: 1px solid #d5ddd9;
+  background: #f8fafc;
+  box-shadow: none;
+}
+
+.liAutoSubSlots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.liAutoSubSlot {
+  height: 138px;
+  border: 1px solid #d5ddd9;
+  background: #f8fafc;
+  box-shadow: none;
+}
+
+.liAutoPriceCard {
+  margin-top: auto;
+  padding: 16px 18px;
+  background: #002D28;
+  border: 1px solid #CEA472;
+  border-radius: 12px;
+  color: #FFFFFF;
+}
+
+.liAutoPriceCard > span:first-child {
+  display: block;
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  opacity: 0.8;
+}
+
+.liAutoPriceValue {
+  display: block;
+  margin-top: 6px;
+  color: #FFFFFF;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.liAutoSpecColumn {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.liAutoSpecRow {
+  padding: 11px 14px;
+  background: #f8faf9;
+  border: 1px solid #dce4e0;
+  border-left: 3px solid #002D28;
+  border-radius: 10px;
+}
+
+.liAutoSpecLabel {
+  display: block;
+  color: #002D28;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.liAutoSpecValue {
+  display: block;
+  margin-top: 4px;
+  color: #172033;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.42;
+}
+
+.liAutoFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 38px 22px;
+  border-top: 1px solid #CEA472;
+  background: #FFFFFF;
+}
+
+.liAutoFooterLabel {
+  display: block;
+  color: #002D28;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.liAutoAdvisorValue {
+  display: block;
+  margin-top: 3px;
+  color: #172033;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.liAutoFooterLogo {
+  width: 140px;
+  height: auto;
+  object-fit: contain;
+}
+
+/* VIP Preview Invitation (A5: 559 × 794 px, solid #002D28 + #CEA472 double hairline + #FFFFFF text) */
+.vipPageShell {
+  width: 559px;
+  height: 794px;
+}
+
+.vipPage {
+  position: relative;
+  width: 559px;
+  height: 794px;
+  padding: 20px;
+  background: #002D28;
+  color: #FFFFFF;
+  box-shadow: 0 24px 70px rgba(16, 24, 39, 0.22);
+}
+
+.vipOuterFrame {
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  border: 1px solid #CEA472;
+}
+
+.vipInnerFrame {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 34px 32px 26px;
+  border: 1px solid #CEA472;
+}
+
+.vipHeader {
+  text-align: center;
+}
+
+.vipKicker {
+  display: block;
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  opacity: 0.85;
+}
+
+.vipTitle {
+  display: block;
+  margin-top: 14px;
+  color: #FFFFFF;
+  font-family: 'Manrope', 'Noto Sans SC', Georgia, serif;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.22;
+}
+
+.vipSubtitle {
+  display: block;
+  margin-top: 12px;
+  color: #FFFFFF;
+  font-size: 12px;
+  line-height: 1.55;
+  opacity: 0.9;
+}
+
+.vipGuestBlock {
+  padding: 16px 14px;
+  border-top: 1px solid #CEA472;
+  border-bottom: 1px solid #CEA472;
+  text-align: center;
+}
+
+.vipGuestBlock > span:first-child {
+  display: block;
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  opacity: 0.8;
+}
+
+.vipGuestName {
+  display: block;
+  margin-top: 6px;
+  color: #FFFFFF;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.vipDetailsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+
+.vipDetailsGrid > div {
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(206, 164, 114, 0.45);
+}
+
+.vipFullSpan {
+  grid-column: 1 / -1;
+}
+
+.vipDetailsGrid > div > span:first-child {
+  display: block;
+  color: #FFFFFF;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  opacity: 0.78;
+}
+
+.vipDetailValue {
+  display: block;
+  margin-top: 4px;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.vipDetailSubValue {
+  display: block;
+  margin-top: 3px;
+  color: #FFFFFF;
+  font-size: 12px;
+  line-height: 1.4;
+  opacity: 0.88;
+}
+
+.vipFooter {
+  padding-top: 14px;
+  border-top: 1px solid #CEA472;
+  text-align: center;
+}
+
+.vipRsvpBlock {
+  display: grid;
+  gap: 3px;
+}
+
+.vipRsvpLabel {
+  color: #FFFFFF;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  opacity: 0.8;
+}
+
+.vipRsvpAdvisor {
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.vipRsvpContact {
+  color: #FFFFFF;
+  font-size: 12px;
+  opacity: 0.92;
+}
+
+.vipFooterNote {
+  display: block;
+  margin-top: 14px;
+  color: #FFFFFF;
+  font-size: 10px;
+  opacity: 0.75;
+}
+
 @media print {
   @page {
     size: A4 portrait;
@@ -1472,13 +2013,24 @@
     height: 1123px;
   }
 
+  .exportingShell.vipPageShell {
+    width: 559px;
+    height: 794px;
+  }
+
   .exportingShell.promotionPageShell {
     height: 2117px;
   }
 
-  .exportingShell .a4Page {
+  .exportingShell .a4Page,
+  .exportingShell .vipPage {
     transform: none;
     zoom: 1;
+  }
+
+  .vipPage {
+    transform: none;
+    zoom: var(--preview-zoom);
   }
 
   .replaceButton {
@@ -1517,6 +2069,13 @@
     border-bottom: 1px solid #e4e8ee;
   }
 
+  .appBarActions {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+
+  .secondaryActionButton,
   .downloadButton {
     width: 100%;
     min-height: 44px;
