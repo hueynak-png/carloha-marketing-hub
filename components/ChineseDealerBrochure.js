@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  brochureImageCaptions,
   brochureVehicles,
   defaultBrochureVehicleId,
   liAutoBrochureDefaults,
@@ -100,6 +99,7 @@ const studioCopy = {
     themeAria: "宣传单视觉风格",
     themeMinimal: "现代极简",
     themeShowroom: "展厅经典",
+    singleOfficialEyebrow: "CARLOHA NIGERIA · 官方车型配置单",
     officialPriceLabel: "官方指导售价",
     retailPriceLabel: "参考售价 · PRICE",
     galleryHeading: "外观与座舱实拍细节",
@@ -108,6 +108,7 @@ const studioCopy = {
       { num: "6年", text: "或 24 次免费保养" },
       { num: "7天", text: "官方维修时效承诺" },
     ],
+    defaultFooterLeft: "奇瑞汽车尼日利亚官方授权经销商",
     defaultFooterBrand: "Carloha Nigeria 官方授权展厅 · carloha.com.ng",
     promoTrustBadge: "6年质保 · 6年免费保养",
     editTitle: "编辑与草稿",
@@ -215,6 +216,7 @@ const studioCopy = {
     themeAria: "Brochure visual style",
     themeMinimal: "Minimalist",
     themeShowroom: "Showroom",
+    singleOfficialEyebrow: "CARLOHA NIGERIA · OFFICIAL SPECIFICATION",
     officialPriceLabel: "OFFICIAL PRICE",
     retailPriceLabel: "OFFICIAL PRICE",
     galleryHeading: "Exterior & Cabin Details",
@@ -223,6 +225,7 @@ const studioCopy = {
       { num: "6-Yr", text: "Free Service (24x)" },
       { num: "7-Day", text: "Repair Promise" },
     ],
+    defaultFooterLeft: "CHERY OFFICIAL DEALER BROCHURE",
     defaultFooterBrand: "Carloha Nigeria Authorized Showroom · carloha.com.ng",
     promoTrustBadge: "6-Yr Warranty · Free Service",
     editTitle: "Edit & Draft",
@@ -556,9 +559,11 @@ function mergeSavedDraft(raw) {
             .filter(img => img && defaultImgById.has(img.id))
             .map(img => {
               const def = defaultImgById.get(img.id);
+              const sanitizedSrc = sanitizeImageSrc(img.src, def.src);
               return {
                 ...def,
-                src: sanitizeImageSrc(img.src, def.src),
+                src: sanitizedSrc,
+                ...(sanitizedSrc !== def.src ? { shiftY: 0, fit: "cover" } : {}),
               };
             })
         : [];
@@ -569,16 +574,27 @@ function mergeSavedDraft(raw) {
         }
       }
 
+      const savedCnSpecs = { ...defaultVehicle.copy.CN.specs, ...(saved.copy?.CN?.specs || {}) };
+      const savedEnSpecs = { ...defaultVehicle.copy.EN.specs, ...(saved.copy?.EN?.specs || {}) };
+      if (id === "tiggo9") {
+        if (savedCnSpecs.price === "50000（2026款）/58000美金（PHEV）") {
+          savedCnSpecs.price = defaultVehicle.copy.CN.specs.price;
+        }
+        if (savedEnSpecs.price === "USD 50,000 (2026 model) / USD 58,000 (PHEV)") {
+          savedEnSpecs.price = defaultVehicle.copy.EN.specs.price;
+        }
+      }
+
       mergedVehicles[id] = {
         ...defaultVehicle,
         copy: {
           CN: {
             title: saved.copy?.CN?.title ?? defaultVehicle.copy.CN.title,
-            specs: { ...defaultVehicle.copy.CN.specs, ...(saved.copy?.CN?.specs || {}) },
+            specs: savedCnSpecs,
           },
           EN: {
             title: saved.copy?.EN?.title ?? defaultVehicle.copy.EN.title,
-            specs: { ...defaultVehicle.copy.EN.specs, ...(saved.copy?.EN?.specs || {}) },
+            specs: savedEnSpecs,
           },
         },
         images: savedImages,
@@ -718,19 +734,11 @@ function mergeSavedDraft(raw) {
 
 function getPromoCanvasHeightPx(vehicleCount) {
   const rows = Math.max(1, Math.ceil(Math.max(1, vehicleCount) / 2));
-  return Math.max(660, Math.round(256 + rows * 310));
+  return Math.max(680, Math.round(260 + rows * 320));
 }
 
 function getPromoPdfHeightMm(vehicleCount, heightPx) {
   return Math.round(210 * (heightPx / 794));
-}
-
-function getLocalizedImageCaption(label, language) {
-  const entry = brochureImageCaptions[label];
-  if (entry) {
-    return entry[language] ?? entry.EN ?? label;
-  }
-  return label || "";
 }
 
 function EditableText({ value, className, onChange, multiline = false, ariaLabel = "Editable brochure text" }) {
@@ -835,8 +843,13 @@ function ImageSlot({
     if (!slotRef.current) return undefined;
 
     function updateSlotSize() {
-      const rect = slotRef.current.getBoundingClientRect();
-      setSlotSize({ width: rect.width, height: rect.height });
+      const el = slotRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      setSlotSize({
+        width: el.clientWidth || rect.width,
+        height: el.clientHeight || rect.height,
+      });
     }
 
     updateSlotSize();
@@ -910,8 +923,14 @@ function ImageSlot({
   return (
     <figure
       ref={slotRef}
+      tabIndex={image.src ? 0 : undefined}
       className={`${styles.imageSlot} ${className || ""} ${isDragging ? styles.dragging : ""} ${isDropTarget ? styles.dropTarget : ""}`}
       draggable={draggable && Boolean(image.src)}
+      onClick={event => {
+        if (image.src && (event.target === event.currentTarget || event.target === imageRef.current)) {
+          slotRef.current?.focus();
+        }
+      }}
       onDragStart={draggable && image.src ? event => onDragStart(event, dragIndex) : undefined}
       onDragOver={draggable && image.src ? event => onDragOver(event, dropIndex) : undefined}
       onDrop={draggable && image.src ? event => onDrop(event, dropIndex) : undefined}
@@ -1765,7 +1784,7 @@ export default function ChineseDealerBrochure() {
     updateCurrentVehicle(vehicle => ({
       ...vehicle,
       images: vehicle.images.map(image => (
-        image.id === imageId ? { ...image, src } : image
+        image.id === imageId ? { ...image, src, shiftY: 0, fit: "cover" } : image
       )),
     }));
   }
@@ -2560,7 +2579,7 @@ export default function ChineseDealerBrochure() {
                             alt="Chery logo"
                           />
                         </div>
-                        <span className={styles.warmOfficialPill}>CARLOHA NIGERIA · OFFICIAL SPEC</span>
+                        <span className={styles.warmOfficialPill}>{ui.singleOfficialEyebrow}</span>
                       </div>
                       <div className={styles.warmHeaderMain}>
                         <EditableText
@@ -2585,7 +2604,7 @@ export default function ChineseDealerBrochure() {
                       </div>
                     </header>
 
-                    <div className={styles.warmHeroWrap}>
+                    <section className={styles.warmHeroRow}>
                       <ImageSlot
                         image={heroImage}
                         fit={heroImage.fit ?? "cover"}
@@ -2604,21 +2623,20 @@ export default function ChineseDealerBrochure() {
                         onReplace={replaceImage}
                         ui={ui}
                       />
-                    </div>
-
-                    <section className={styles.warmSpecStrip}>
-                      {nonPriceSpecRows.map(row => (
-                        <div className={styles.warmSpecChip} key={row.key}>
-                          <span className={styles.warmSpecLabel}>{row.label[brochureLanguage]}</span>
-                          <EditableText
-                            value={currentCopy.specs[row.key]}
-                            ariaLabel={`${row.label[brochureLanguage]} ${ui.ariaValueSuffix}`}
-                            className={styles.warmSpecValue}
-                            multiline={row.key !== "dimensions" && row.key !== "tireSize"}
-                            onChange={value => updateSpec(row.key, value)}
-                          />
-                        </div>
-                      ))}
+                      <div className={styles.warmSpecCard}>
+                        {nonPriceSpecRows.map(row => (
+                          <div className={styles.warmSpecRow} key={row.key}>
+                            <span className={styles.warmSpecLabel}>{row.label[brochureLanguage]}</span>
+                            <EditableText
+                              value={currentCopy.specs[row.key]}
+                              ariaLabel={`${row.label[brochureLanguage]} ${ui.ariaValueSuffix}`}
+                              className={styles.warmSpecValue}
+                              multiline={row.key !== "dimensions" && row.key !== "tireSize"}
+                              onChange={value => updateSpec(row.key, value)}
+                            />
+                          </div>
+                        ))}
+                      </div>
                     </section>
 
                     {showWarrantyTagline ? (
@@ -2636,29 +2654,25 @@ export default function ChineseDealerBrochure() {
                       {gridImages.map((image, index) => {
                         const imageIndex = index + 1;
                         return (
-                          <div className={styles.warmGalleryCell} key={image.id}>
-                            <ImageSlot
-                              image={image}
-                              fit={image.fit ?? "cover"}
-                              imageShiftY={image.shiftY ?? 0}
-                              className={styles.warmGallerySlot}
-                              dragIndex={imageIndex}
-                              dropIndex={imageIndex}
-                              totalCount={visibleImages.length}
-                              isDragging={draggedImageIndex === imageIndex}
-                              isDropTarget={dropTargetIndex === imageIndex && draggedImageIndex !== null}
-                              onDragStart={handleImageDragStart}
-                              onDragOver={handleImageDragOver}
-                              onDrop={handleImageDrop}
-                              onDragEnd={handleImageDragEnd}
-                              onMoveImage={moveImage}
-                              onReplace={replaceImage}
-                              ui={ui}
-                            />
-                            <span className={styles.warmCardBadge}>
-                              {getLocalizedImageCaption(image.label, brochureLanguage)}
-                            </span>
-                          </div>
+                          <ImageSlot
+                            key={image.id}
+                            image={image}
+                            fit={image.fit ?? "cover"}
+                            imageShiftY={image.shiftY ?? 0}
+                            className={styles.warmGallerySlot}
+                            dragIndex={imageIndex}
+                            dropIndex={imageIndex}
+                            totalCount={visibleImages.length}
+                            isDragging={draggedImageIndex === imageIndex}
+                            isDropTarget={dropTargetIndex === imageIndex && draggedImageIndex !== null}
+                            onDragStart={handleImageDragStart}
+                            onDragOver={handleImageDragOver}
+                            onDrop={handleImageDrop}
+                            onDragEnd={handleImageDragEnd}
+                            onMoveImage={moveImage}
+                            onReplace={replaceImage}
+                            ui={ui}
+                          />
                         );
                       })}
                     </section>
@@ -2689,7 +2703,7 @@ export default function ChineseDealerBrochure() {
                         </>
                       ) : (
                         <>
-                          <span className={styles.warmFooterQuiet}>CHERY OFFICIAL DEALER BROCHURE</span>
+                          <span className={styles.warmFooterQuiet}>{ui.defaultFooterLeft}</span>
                           <span className={styles.singleContactNote}>{ui.defaultFooterBrand}</span>
                         </>
                       )}
@@ -2700,6 +2714,18 @@ export default function ChineseDealerBrochure() {
                     className={`${styles.a4Page} ${styles.singleThemeApple} ${brochureLanguage === "EN" ? styles.englishBrochure : ""}`}
                   >
                     <header className={styles.appleHeader}>
+                      <div className={styles.appleBrandBar}>
+                        <div className={styles.appleLogos}>
+                          <img className={styles.appleCarlohaLogo} src={currentVehicle.logo} alt="Carloha logo" />
+                          <span className={styles.appleLogoSep} />
+                          <img
+                            className={styles.appleCheryLogo}
+                            src="/brochure-assets/chery-logo-black.png"
+                            alt="Chery logo"
+                          />
+                        </div>
+                        <span className={styles.appleEyebrow}>{ui.singleOfficialEyebrow}</span>
+                      </div>
                       <EditableText
                         value={currentCopy.title}
                         ariaLabel={ui.ariaBrochureTitle}
@@ -2707,15 +2733,6 @@ export default function ChineseDealerBrochure() {
                         multiline
                         onChange={updateTitle}
                       />
-                      <div className={styles.appleLogos}>
-                        <img
-                          className={styles.appleCheryLogo}
-                          src="/brochure-assets/chery-logo-black.png"
-                          alt="Chery logo"
-                        />
-                        <span className={styles.appleLogoSep} />
-                        <img className={styles.appleCarlohaLogo} src={currentVehicle.logo} alt="Carloha logo" />
-                      </div>
                     </header>
 
                     <section className={styles.appleHeroBento}>
@@ -2778,35 +2795,29 @@ export default function ChineseDealerBrochure() {
                       </section>
                     ) : null}
 
-                    <div className={styles.appleGalleryHeading}>{ui.galleryHeading}</div>
-
                     <section className={styles.appleGalleryBento}>
                       {gridImages.map((image, index) => {
                         const imageIndex = index + 1;
                         return (
-                          <div className={styles.applePhotoCell} key={image.id}>
-                            <ImageSlot
-                              image={image}
-                              fit={image.fit ?? "cover"}
-                              imageShiftY={image.shiftY ?? 0}
-                              className={styles.applePhotoSlot}
-                              dragIndex={imageIndex}
-                              dropIndex={imageIndex}
-                              totalCount={visibleImages.length}
-                              isDragging={draggedImageIndex === imageIndex}
-                              isDropTarget={dropTargetIndex === imageIndex && draggedImageIndex !== null}
-                              onDragStart={handleImageDragStart}
-                              onDragOver={handleImageDragOver}
-                              onDrop={handleImageDrop}
-                              onDragEnd={handleImageDragEnd}
-                              onMoveImage={moveImage}
-                              onReplace={replaceImage}
-                              ui={ui}
-                            />
-                            <span className={styles.applePhotoCaption}>
-                              {getLocalizedImageCaption(image.label, brochureLanguage)}
-                            </span>
-                          </div>
+                          <ImageSlot
+                            key={image.id}
+                            image={image}
+                            fit={image.fit ?? "cover"}
+                            imageShiftY={image.shiftY ?? 0}
+                            className={styles.applePhotoSlot}
+                            dragIndex={imageIndex}
+                            dropIndex={imageIndex}
+                            totalCount={visibleImages.length}
+                            isDragging={draggedImageIndex === imageIndex}
+                            isDropTarget={dropTargetIndex === imageIndex && draggedImageIndex !== null}
+                            onDragStart={handleImageDragStart}
+                            onDragOver={handleImageDragOver}
+                            onDrop={handleImageDrop}
+                            onDragEnd={handleImageDragEnd}
+                            onMoveImage={moveImage}
+                            onReplace={replaceImage}
+                            ui={ui}
+                          />
                         );
                       })}
                     </section>
@@ -2837,7 +2848,7 @@ export default function ChineseDealerBrochure() {
                         </>
                       ) : (
                         <>
-                          <span className={styles.appleFooterNote}>CHERY OFFICIAL DEALER BROCHURE</span>
+                          <span className={styles.appleFooterNote}>{ui.defaultFooterLeft}</span>
                           <span className={styles.appleFooterNote}>{ui.defaultFooterBrand}</span>
                         </>
                       )}

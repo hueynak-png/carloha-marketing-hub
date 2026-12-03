@@ -938,9 +938,10 @@
   width: 794px;
   height: 1123px;
   overflow: hidden;
-  padding: 24px 34px 20px;
+  padding: 20px 34px 18px;
   background: #ffffff;
   color: #1d1d1f;
+  color-scheme: only light;
   box-shadow: 0 24px 70px rgba(16, 24, 39, 0.16);
 }
 
@@ -949,7 +950,7 @@
    ============================================================ */
 
 .singleThemeApple {
-  padding: 24px 34px 20px;
+  padding: 20px 34px 18px;
   background: #ffffff;
   color: #1d1d1f;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-sans, "PingFang SC", "Noto Sans SC", sans-serif);
@@ -957,73 +958,87 @@
 
 .appleHeader {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-  padding-bottom: 14px;
+  flex-direction: column;
   flex-shrink: 0;
 }
 
-.appleTitle {
-  flex: 1;
-  min-width: 0;
-  color: #1d1d1f;
-  font-size: 27px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.18;
-}
-
-.englishBrochure .appleTitle {
-  font-size: 24px;
+.appleBrandBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid #e5e5ea;
 }
 
 .appleLogos {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding-top: 4px;
-  opacity: 0.92;
-  flex-shrink: 0;
+  gap: 11px;
 }
 
-.appleCheryLogo {
-  height: 14px;
+.appleCarlohaLogo {
+  height: 21px;
   width: auto;
   object-fit: contain;
 }
 
 .appleLogoSep {
   width: 1px;
-  height: 16px;
+  height: 15px;
   background: #d2d2d7;
 }
 
-.appleCarlohaLogo {
-  height: 22px;
+.appleCheryLogo {
+  height: 13px;
   width: auto;
   object-fit: contain;
 }
 
+.appleEyebrow {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #6e6e73;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.appleTitle {
+  display: block;
+  margin-top: 10px;
+  min-width: 0;
+  color: #1d1d1f;
+  font-size: 21.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.28;
+}
+
+.englishBrochure .appleTitle {
+  font-size: 19.5px;
+}
+
 .appleHeroBento {
+  margin-top: 10px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 256px;
+  grid-template-columns: minmax(0, 1fr) 282px;
   gap: 12px;
-  height: 356px;
+  height: 254px;
   flex-shrink: 0;
 }
 
 .appleHeroSlot {
   height: 100%;
-  border-radius: 18px;
-  background: #f5f5f7;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #e5e5ea;
   box-shadow: none;
 }
 
 .appleHeroRight {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
   min-height: 0;
 }
@@ -1031,14 +1046,14 @@
 .applePriceTile {
   background: #1d1d1f;
   color: #ffffff;
-  border-radius: 18px;
-  padding: 13px 16px;
+  border-radius: 14px;
+  padding: 10px 14px;
   flex-shrink: 0;
 }
 
 .applePriceLabel {
   display: block;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
   color: #a1a1a6;
   letter-spacing: 0.04em;
@@ -1046,29 +1061,34 @@
 
 .applePriceValue {
   display: block;
-  margin-top: 5px;
-  font-size: 19px;
+  margin-top: 3px;
+  font-size: 16.5px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   font-variant-numeric: tabular-nums;
   color: #ffffff;
-  line-height: 1.22;
-  overflow-wrap: anywhere;
+  line-height: 1.28;
+  white-space: pre-line;
+  overflow-wrap: break-word;
 }
 
 .appleSpecTile {
   flex: 1 1 auto;
   min-height: 0;
   background: #f5f5f7;
-  border-radius: 18px;
-  padding: 11px 16px;
+  border-radius: 14px;
+  padding: 8px 14px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: space-evenly;
 }
 
 .appleSpecItem {
-  padding: 3px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
   border-bottom: 1px solid #e5e5ea;
 }
 
@@ -1077,17 +1097,17 @@
 }
 
 .appleSpecLabel {
-  display: block;
-  font-size: 10.5px;
-  font-weight: 500;
-  color: #515154;
+  flex-shrink: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #6e6e73;
   line-height: 1.2;
 }
 
 .appleSpecValue {
-  display: block;
-  margin-top: 2px;
-  font-size: 13px;
+  min-width: 0;
+  text-align: right;
+  font-size: 12px;
   font-weight: 600;
   color: #1d1d1f;
   font-variant-numeric: tabular-nums;
@@ -1095,11 +1115,11 @@
 }
 
 .englishBrochure .appleSpecValue {
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .applePromiseBento {
-  margin-top: 12px;
+  margin-top: 10px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
@@ -1108,16 +1128,16 @@
 
 .applePromiseCard {
   background: #f5f5f7;
-  border-radius: 14px;
-  padding: 10px 12px;
+  border-radius: 12px;
+  padding: 8px 12px;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: center;
   gap: 6px;
 }
 
 .applePromiseCard strong {
-  font-size: 19px;
+  font-size: 16px;
   font-weight: 700;
   color: #c73e0e;
   line-height: 1;
@@ -1129,47 +1149,26 @@
   color: #1d1d1f;
 }
 
-.appleGalleryHeading {
-  margin-top: 13px;
-  margin-bottom: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #515154;
-  flex-shrink: 0;
-}
-
 .appleGalleryBento {
+  margin-top: 10px;
   flex: 1 1 auto;
   min-height: 0;
+  max-height: 624px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 10px 12px;
   padding-bottom: 10px;
 }
 
-.applePhotoCell {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-height: 0;
-}
-
 .applePhotoSlot {
-  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
   min-height: 0;
   border-radius: 14px;
-  background: #f5f5f7;
+  background: #ffffff;
+  border: 1px solid #e5e5ea;
   box-shadow: none;
-}
-
-.applePhotoCaption {
-  padding-left: 4px;
-  font-size: 11px;
-  font-weight: 500;
-  color: #515154;
-  line-height: 1.2;
-  flex-shrink: 0;
 }
 
 .appleFooter {
@@ -1219,7 +1218,7 @@
 
 .warmHeader {
   background: linear-gradient(135deg, #e8531e 0%, #d24312 100%);
-  padding: 16px 34px 18px;
+  padding: 14px 34px 15px;
   color: #ffffff;
   flex-shrink: 0;
 }
@@ -1271,34 +1270,34 @@
 }
 
 .warmHeaderMain {
-  margin-top: 12px;
+  margin-top: 10px;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 18px;
+  gap: 16px;
 }
 
 .warmTitle {
   flex: 1;
   min-width: 0;
   font-family: var(--font-display, "Archivo", "Noto Sans SC", "PingFang SC", sans-serif);
-  font-size: 26px;
+  font-size: 20.5px;
   font-weight: 900;
-  line-height: 1.15;
+  line-height: 1.28;
   letter-spacing: -0.015em;
   color: #ffffff;
 }
 
 .englishBrochure .warmTitle {
-  font-size: 23px;
+  font-size: 18.5px;
 }
 
 .warmPriceBox {
   background: #ffffff;
   color: #1c1917;
   border-radius: 10px;
-  padding: 9px 15px;
-  width: 256px;
+  padding: 8px 14px;
+  width: 268px;
   flex-shrink: 0;
   box-shadow: 0 8px 20px rgba(120, 32, 4, 0.18);
 }
@@ -1314,19 +1313,23 @@
 
 .warmPriceValue {
   display: block;
-  margin-top: 4px;
+  margin-top: 3px;
   font-family: var(--font-display, "Archivo", "Noto Sans SC", sans-serif);
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 800;
   color: #e8531e;
   font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
+  line-height: 1.26;
+  white-space: pre-line;
+  overflow-wrap: break-word;
 }
 
-.warmHeroWrap {
-  margin: 14px 34px 10px;
-  height: 278px;
+.warmHeroRow {
+  margin: 12px 34px 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 276px;
+  gap: 12px;
+  height: 248px;
   flex-shrink: 0;
 }
 
@@ -1339,43 +1342,51 @@
   box-shadow: none;
 }
 
-.warmSpecStrip {
-  margin: 0 34px 10px;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-  gap: 9px;
-  flex-shrink: 0;
-}
-
-.warmSpecChip {
+.warmSpecCard {
   background: #ffffff;
   border: 1px solid #eae2d9;
-  border-radius: 8px;
-  padding: 8px 11px;
+  border-top: 3px solid #e8531e;
+  border-radius: 12px;
+  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
   min-width: 0;
+  min-height: 0;
+}
+
+.warmSpecRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px dashed #ebe3da;
+}
+
+.warmSpecRow:last-child {
+  border-bottom: 0;
 }
 
 .warmSpecLabel {
-  display: block;
-  font-size: 9px;
+  flex-shrink: 0;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.06em;
   color: #78716c;
-  text-transform: uppercase;
 }
 
 .warmSpecValue {
-  display: block;
-  margin-top: 3px;
-  font-size: 12.5px;
+  min-width: 0;
+  text-align: right;
+  font-size: 12px;
   font-weight: 800;
   color: #1c1917;
   font-variant-numeric: tabular-nums;
-  line-height: 1.22;
+  line-height: 1.24;
 }
 
 .englishBrochure .warmSpecValue {
-  font-size: 11.5px;
+  font-size: 11px;
 }
 
 .warmPromiseBar {
@@ -1396,7 +1407,7 @@
 
 .warmPromiseItem {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 5px;
 }
 
@@ -1410,46 +1421,22 @@
 .warmGallery {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 0 34px 12px;
+  max-height: 624px;
+  padding: 0 34px 10px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.warmGalleryCell {
-  position: relative;
-  min-height: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 10px 12px;
 }
 
 .warmGallerySlot {
   width: 100%;
   height: 100%;
+  min-height: 0;
   border-radius: 10px;
   background: #ffffff;
   border: 1px solid #eae2d9;
   box-shadow: none;
-}
-
-.warmCardBadge {
-  position: absolute;
-  left: 8px;
-  bottom: 8px;
-  z-index: 2;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.92);
-  color: #1c1917;
-  font-size: 10px;
-  font-weight: 800;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-  pointer-events: none;
-  transition: opacity 0.16s ease;
-}
-
-.warmGallerySlot:hover + .warmCardBadge,
-.warmGallerySlot:focus-within + .warmCardBadge {
-  opacity: 0;
 }
 
 .warmFooter {
@@ -1581,6 +1568,7 @@
   gap: 4px;
   opacity: 0;
   transform: translateY(-4px);
+  pointer-events: none;
   transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
@@ -1588,6 +1576,7 @@
 .imageSlot:focus-within .slotQuickActions {
   opacity: 1;
   transform: translateY(0);
+  pointer-events: auto;
 }
 
 .slotQuickActions button {
@@ -1622,6 +1611,7 @@
   cursor: pointer;
   opacity: 0;
   transform: translateY(4px);
+  pointer-events: none;
   transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
@@ -1629,6 +1619,7 @@
 .imageSlot:focus-within .replaceButton {
   opacity: 1;
   transform: translateY(0);
+  pointer-events: auto;
 }
 
 .replaceButton:hover {
@@ -1913,8 +1904,8 @@
 }
 
 .promotionVehicleImage {
-  height: 110px;
-  margin: 6px 0;
+  height: 116px;
+  margin: 4px 0;
   background: #ffffff;
   box-shadow: none;
   flex-shrink: 0;
@@ -1958,10 +1949,9 @@
 }
 
 .promoThemeApple .promotionPrices {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: 0.88fr 1.12fr;
+  gap: 8px;
   padding-top: 8px;
   border-top: 1px solid #e5e5ea;
   flex-shrink: 0;
@@ -1983,50 +1973,58 @@
 }
 
 .promoThemeApple .promoPriceOriginal {
-  align-items: baseline;
-  gap: 4px;
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 5px 10px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
 }
 
 .promoThemeApple .promoPriceOriginal > span:first-child {
   color: #6e6e73;
-  font-size: 11px;
+  font-size: 9.5px;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .promoThemeApple .promotionPrice {
   color: #6e6e73;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   text-decoration: line-through;
   font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 
 .promoPricePill {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 5px 12px;
-  border-radius: 999px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px 11px;
+  border-radius: 10px;
   background: #c73e0e;
   color: #ffffff;
-  flex-shrink: 0;
+  min-width: 0;
 }
 
 .promoPricePill > span:first-child {
   color: rgba(255, 255, 255, 0.92);
-  font-size: 10.5px;
+  font-size: 9.5px;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .promoThemeApple .promotionPromoPrice {
   color: #ffffff;
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.15;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 .promoThemeWarm .promoPriceOriginal {
@@ -2667,7 +2665,6 @@
   .warmHeader,
   .warmPriceBox,
   .warmPromiseBar,
-  .warmCardBadge,
   .applePriceTile,
   .appleSpecTile,
   .applePromiseCard,
@@ -2698,7 +2695,7 @@
   }
 
   .a4Page.singleThemeApple {
-    padding: 6.3mm 9mm 5.3mm;
+    padding: 5.3mm 9mm 4.8mm;
   }
 
   .a4Page.singleThemeWarm,
@@ -2840,12 +2837,6 @@
 
   .previewRail {
     padding: 16px 12px;
-  }
-
-  .replaceButton,
-  .slotQuickActions {
-    opacity: 1;
-    transform: none;
   }
 
   .dragHint {

@@ -53,21 +53,21 @@ test("computeSafeExportScale caps iOS A4 edge to <= 4096px", () => {
 test("computeSafeExportScale caps Promotion List long poster on desktop and iOS", () => {
   const desktopScale = computeSafeExportScale({
     width: 794,
-    height: 1496,
+    height: 1540,
     preferredScale: 4,
     isIOS: false,
   });
-  assert.ok(794 * desktopScale * 1496 * desktopScale <= 20_000_000);
-  assert.ok(1496 * desktopScale <= 8192);
+  assert.ok(794 * desktopScale * 1540 * desktopScale <= 20_000_000);
+  assert.ok(1540 * desktopScale <= 8192);
 
   const iosScale = computeSafeExportScale({
     width: 794,
-    height: 1496,
+    height: 1540,
     preferredScale: 4,
     isIOS: true,
   });
-  assert.ok(1496 * iosScale <= 4096);
-  assert.ok(794 * iosScale * 1496 * iosScale <= 14_000_000);
+  assert.ok(1540 * iosScale <= 4096);
+  assert.ok(794 * iosScale * 1540 * iosScale <= 14_000_000);
   assert.ok(iosScale >= 2);
 });
 
