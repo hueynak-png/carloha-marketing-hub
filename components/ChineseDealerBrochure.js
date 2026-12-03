@@ -55,9 +55,22 @@ const promotionLabels = {
 const studioCopy = {
   CN: {
     backToHub: "返回资料中心",
+    mobileBackShort: "返回",
     productLabel: "Carloha Marketing Hub",
     studioTitle: "经销商宣传单工坊",
     studioSubtitle: "在线编辑奇瑞单车宣传单与月度促销清单，支持一键复制图片、矢量打印或导出 PDF。",
+    mobileMoreExport: "更多",
+    mobileMoreExportAria: "更多导出方式",
+    mobileExportSheetTitle: "选择导出方式",
+    mobileExportPngDesc: "生成高清图片，适合微信/WhatsApp 直接发送",
+    mobileCopyImageDesc: "一键复制到剪贴板粘贴发送",
+    mobilePrintPdfDesc: "调用系统打印输出高清矢量 PDF",
+    mobileDownloadPdfDesc: "直接生成并下载 PDF 文件",
+    mobileSettingsBtn: "设置",
+    mobilePromoSettingsBtn: "车型 / 设置",
+    mobileSettingsSheetTitle: "更多设置",
+    mobileDone: "完成",
+    mobileUndoShort: "撤销",
     copyImage: "复制图片",
     copyingImage: "正在复制...",
     copiedImage: "已复制到剪贴板",
@@ -172,9 +185,22 @@ const studioCopy = {
   },
   EN: {
     backToHub: "Back to Marketing Hub",
+    mobileBackShort: "Hub",
     productLabel: "Carloha Marketing Hub",
     studioTitle: "Dealer Brochure Studio",
     studioSubtitle: "Customize Chery single-vehicle brochures & monthly promo lists — copy image, print, or export PDF/PNG.",
+    mobileMoreExport: "More",
+    mobileMoreExportAria: "More export options",
+    mobileExportSheetTitle: "Export Options",
+    mobileExportPngDesc: "High-res image for WhatsApp & WeChat sharing",
+    mobileCopyImageDesc: "Copy brochure image straight to clipboard",
+    mobilePrintPdfDesc: "Print or save crisp vector PDF via browser",
+    mobileDownloadPdfDesc: "Generate and download PDF directly",
+    mobileSettingsBtn: "More",
+    mobilePromoSettingsBtn: "Models",
+    mobileSettingsSheetTitle: "More Settings",
+    mobileDone: "Done",
+    mobileUndoShort: "Undo",
     copyImage: "Copy Image",
     copyingImage: "Copying...",
     copiedImage: "Copied to clipboard",
@@ -1452,6 +1478,8 @@ export default function ChineseDealerBrochure() {
   const [dropTargetIndex, setDropTargetIndex] = useState(null);
   const [zoomMode, setZoomMode] = useState("fit");
   const [railWidth, setRailWidth] = useState(0);
+  const [mobileSettingsOpen, setMobileSettingsOpen] = useState(false);
+  const [mobileExportOpen, setMobileExportOpen] = useState(false);
   const hasLoadedDraftRef = useRef(false);
   const brochureRef = useRef(null);
   const previewRailRef = useRef(null);
@@ -1585,6 +1613,25 @@ export default function ChineseDealerBrochure() {
     setExportError(null);
     setPendingPlaceholderWarning(null);
   }, [templateId, selectedVehicleId, selectedLiAutoModelId, brochureLanguage]);
+
+  useEffect(() => {
+    if (!mobileSettingsOpen && !mobileExportOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setMobileSettingsOpen(false);
+        setMobileExportOpen(false);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mobileSettingsOpen, mobileExportOpen]);
 
   useEffect(() => {
     if (!hasLoadedDraftRef.current) return;
@@ -2124,7 +2171,9 @@ export default function ChineseDealerBrochure() {
   const showWarrantyTagline = currentVehicle.showWarrantyTagline !== false;
   const canvasBaseWidth = isVipInvitation ? 559 : 794;
   const canvasBaseHeight = isVipInvitation ? 794 : isPromotionList ? promoHeightPx : 1123;
-  const fitScale = railWidth > 0 ? Math.min(1, Math.max(0.32, (railWidth - 36) / canvasBaseWidth)) : 1;
+  const fitScale = railWidth > 0
+    ? Math.min(1, Math.max(0.32, (railWidth - (railWidth < 500 ? 16 : 36)) / canvasBaseWidth))
+    : 1;
   const activeScale = isExporting ? 1 : zoomMode === "fit" ? fitScale : zoomMode;
   const pageShellClass = `${styles.pageShell} ${isPromotionList ? styles.promotionPageShell : ""} ${isVipInvitation ? styles.vipPageShell : ""} ${isExporting ? styles.exportingShell : ""}`;
   const pageShellStyle = {
@@ -2147,17 +2196,18 @@ export default function ChineseDealerBrochure() {
         <div className={styles.appBarCopy}>
           <Link className={styles.backLink} href="/">
             <span aria-hidden="true">←</span>
-            {ui.backToHub}
+            <span className={styles.backLabelDesktop}>{ui.backToHub}</span>
+            <span className={styles.backLabelMobile}>{ui.mobileBackShort}</span>
           </Link>
-          <div>
+          <div className={styles.appBarTitles}>
             <p className={styles.productLabel}>{ui.productLabel}</p>
             <h1>{ui.studioTitle}</h1>
-            <p>{ui.studioSubtitle}</p>
+            <p className={styles.studioSubtitleText}>{ui.studioSubtitle}</p>
           </div>
         </div>
         <div className={styles.appBarActions}>
           <button
-            className={styles.secondaryActionButton}
+            className={`${styles.secondaryActionButton} ${styles.desktopExportAction}`}
             type="button"
             onClick={() => copyImageToClipboard(false)}
             disabled={isExporting}
@@ -2169,7 +2219,7 @@ export default function ChineseDealerBrochure() {
                 : ui.copyImage}
           </button>
           <button
-            className={styles.secondaryActionButton}
+            className={`${styles.secondaryActionButton} ${styles.desktopExportAction}`}
             type="button"
             onClick={() => handlePrint(false)}
             disabled={isExporting}
@@ -2177,12 +2227,25 @@ export default function ChineseDealerBrochure() {
             {ui.printPdf}
           </button>
           <button
-            className={styles.secondaryActionButton}
+            className={`${styles.secondaryActionButton} ${styles.desktopExportAction}`}
             type="button"
             onClick={() => downloadPng(false)}
             disabled={isExporting}
           >
             {exportFormat === "png" ? ui.preparingPng : ui.exportPng}
+          </button>
+          <button
+            className={styles.mobileExportMenuBtn}
+            type="button"
+            aria-label={ui.mobileMoreExportAria}
+            aria-expanded={mobileExportOpen}
+            onClick={() => {
+              setMobileSettingsOpen(false);
+              setMobileExportOpen(current => !current);
+            }}
+            disabled={isExporting}
+          >
+            {ui.mobileMoreExport} ▾
           </button>
           <button
             className={styles.downloadButton}
@@ -2247,16 +2310,122 @@ export default function ChineseDealerBrochure() {
         </div>
       ) : null}
 
+      <section className={styles.mobileQuickBar} aria-label={ui.basicsTitle}>
+        <div
+          className={`${styles.mobileQuickSelects} ${!isSingleVehicle ? styles.mobileQuickSelectsSingle : ""}`}
+        >
+          <select
+            aria-label={ui.templateLabel}
+            value={templateId}
+            onChange={event => setTemplateId(event.target.value)}
+          >
+            <option value="singleVehicle">{ui.templateSingle}</option>
+            <option value="promotionList">{ui.templatePromo}</option>
+            {ENABLE_LI_AUTO_BROCHURE ? (
+              <option value="liAutoBrochure">{ui.templateLiAuto}</option>
+            ) : null}
+            {ENABLE_VIP_INVITATION ? (
+              <option value="vipInvitation">{ui.templateVip}</option>
+            ) : null}
+          </select>
+          {isSingleVehicle ? (
+            <select
+              aria-label={ui.modelLabel}
+              value={selectedVehicleId}
+              onChange={event => setSelectedVehicleId(event.target.value)}
+            >
+              {vehicleOptions.map(([id, vehicle]) => (
+                <option key={id} value={id}>{vehicle.label}</option>
+              ))}
+            </select>
+          ) : null}
+        </div>
+
+        <div className={styles.mobileQuickPills}>
+          {(isSingleVehicle || isPromotionList) ? (
+            <div className={`${styles.languageToggle} ${styles.mobileQuickStyleToggle}`} aria-label={ui.themeAria}>
+              <button
+                className={visualTheme === "minimal" ? styles.activeLanguage : ""}
+                type="button"
+                onClick={() => setVisualTheme("minimal")}
+                aria-pressed={visualTheme === "minimal"}
+              >
+                {ui.themeMinimal}
+              </button>
+              <button
+                className={visualTheme === "showroom" ? styles.activeLanguage : ""}
+                type="button"
+                onClick={() => setVisualTheme("showroom")}
+                aria-pressed={visualTheme === "showroom"}
+              >
+                {ui.themeShowroom}
+              </button>
+            </div>
+          ) : null}
+
+          <div className={`${styles.languageToggle} ${styles.mobileQuickLangToggle}`} aria-label={ui.languageAria}>
+            <button
+              className={brochureLanguage === "CN" ? styles.activeLanguage : ""}
+              type="button"
+              onClick={() => setBrochureLanguage("CN")}
+              aria-pressed={brochureLanguage === "CN"}
+            >
+              中
+            </button>
+            <button
+              className={brochureLanguage === "EN" ? styles.activeLanguage : ""}
+              type="button"
+              onClick={() => setBrochureLanguage("EN")}
+              aria-pressed={brochureLanguage === "EN"}
+            >
+              EN
+            </button>
+          </div>
+
+          <button
+            type="button"
+            className={styles.mobileSettingsButton}
+            aria-expanded={mobileSettingsOpen}
+            onClick={() => {
+              setMobileExportOpen(false);
+              setMobileSettingsOpen(true);
+            }}
+          >
+            {isPromotionList ? ui.mobilePromoSettingsBtn : ui.mobileSettingsBtn}
+          </button>
+        </div>
+      </section>
+
       <div className={styles.workspace}>
-        <aside className={styles.settingsPanel} aria-labelledby="brochureSettingsTitle">
+        <aside
+          className={`${styles.settingsPanel} ${mobileSettingsOpen ? styles.settingsPanelMobileOpen : ""}`}
+          aria-labelledby="brochureSettingsTitle"
+        >
+          <div className={styles.mobileSheetHeader}>
+            <span className={styles.mobileSheetGrabber} aria-hidden="true" />
+            <div className={styles.mobileSheetHeaderRow}>
+              <strong>{ui.mobileSettingsSheetTitle}</strong>
+              <button
+                type="button"
+                className={styles.mobileSheetDoneBtn}
+                onClick={() => setMobileSettingsOpen(false)}
+              >
+                {ui.mobileDone}
+              </button>
+            </div>
+          </div>
+
           <div className={styles.settingsHeader}>
             <p className={styles.panelEyebrow}>{ui.setupEyebrow}</p>
             <h2 id="brochureSettingsTitle">{ui.settingsTitle}</h2>
             <p className={styles.settingsIntro}>{ui.settingsIntro}</p>
           </div>
 
-          <section className={styles.settingsSection} aria-labelledby="brochureBasicsTitle">
-            <div className={styles.sectionHeading}>
+          <section
+            className={`${styles.settingsSection} ${!isSingleVehicle ? styles.mobileHideInSheet : ""}`}
+            aria-labelledby="brochureBasicsTitle"
+          >
+            <div className={`${styles.sectionHeading} ${styles.mobileHideInSheet}`}>
               <div>
                 <h3 id="brochureBasicsTitle">{ui.basicsTitle}</h3>
                 <p>{ui.basicsDesc}</p>
@@ -2265,7 +2434,7 @@ export default function ChineseDealerBrochure() {
             </div>
 
             <div className={styles.settingsFields}>
-              <div className={styles.controlGroup}>
+              <div className={`${styles.controlGroup} ${styles.mobileHideInSheet}`}>
                 <label htmlFor="brochureTemplate">{ui.templateLabel}</label>
                 <select
                   id="brochureTemplate"
@@ -2284,7 +2453,7 @@ export default function ChineseDealerBrochure() {
               </div>
 
               {isSingleVehicle ? (
-                <div className={styles.controlGroup}>
+                <div className={`${styles.controlGroup} ${styles.mobileHideInSheet}`}>
                   <label htmlFor="brochureVehicle">{ui.modelLabel}</label>
                   <select
                     id="brochureVehicle"
@@ -2328,7 +2497,7 @@ export default function ChineseDealerBrochure() {
                 </div>
               ) : null}
 
-              <div className={styles.languageField}>
+              <div className={`${styles.languageField} ${styles.mobileHideInSheet}`}>
                 <span className={styles.controlLabel}>{ui.languageLabel}</span>
                 <div className={styles.languageToggle} aria-label={ui.languageAria}>
                   <button
@@ -2351,7 +2520,7 @@ export default function ChineseDealerBrochure() {
               </div>
 
               {(isSingleVehicle || isPromotionList) ? (
-                <div className={styles.languageField}>
+                <div className={`${styles.languageField} ${styles.mobileHideInSheet}`}>
                   <span className={styles.controlLabel}>{ui.themeLabel}</span>
                   <div className={styles.languageToggle} aria-label={ui.themeAria}>
                     <button
@@ -2498,6 +2667,15 @@ export default function ChineseDealerBrochure() {
               <p className={styles.previewDescription}>{ui.previewDesc}</p>
             </div>
             <div className={styles.previewMeta}>
+              {undoStack.length > 0 ? (
+                <button
+                  type="button"
+                  className={styles.mobileInlineUndo}
+                  onClick={handleUndo}
+                >
+                  {ui.mobileUndoShort}
+                </button>
+              ) : null}
               <div className={styles.zoomControls} role="group" aria-label="Preview zoom">
                 <button
                   type="button"
@@ -2508,7 +2686,7 @@ export default function ChineseDealerBrochure() {
                 </button>
                 <button
                   type="button"
-                  className={zoomMode === 0.75 ? styles.zoomButtonActive : ""}
+                  className={`${styles.zoomMidButton} ${zoomMode === 0.75 ? styles.zoomButtonActive : ""}`}
                   onClick={() => setZoomMode(0.75)}
                 >
                   75%
@@ -2861,6 +3039,94 @@ export default function ChineseDealerBrochure() {
           </div>
         </section>
       </div>
+
+      {(mobileSettingsOpen || mobileExportOpen) ? (
+        <div
+          className={styles.mobileSheetBackdrop}
+          onClick={() => {
+            setMobileSettingsOpen(false);
+            setMobileExportOpen(false);
+          }}
+          aria-hidden="true"
+        />
+      ) : null}
+
+      {mobileExportOpen ? (
+        <div
+          className={styles.mobileExportSheet}
+          role="dialog"
+          aria-modal="true"
+          aria-label={ui.mobileExportSheetTitle}
+        >
+          <span className={styles.mobileSheetGrabber} aria-hidden="true" />
+          <div className={styles.mobileExportSheetHeader}>
+            <strong>{ui.mobileExportSheetTitle}</strong>
+            <button
+              type="button"
+              className={styles.mobileSheetDoneBtn}
+              onClick={() => setMobileExportOpen(false)}
+            >
+              {ui.cancel}
+            </button>
+          </div>
+          <div className={styles.mobileExportActions}>
+            <button
+              type="button"
+              className={styles.mobileExportActionRow}
+              disabled={isExporting}
+              onClick={() => {
+                setMobileExportOpen(false);
+                downloadPng(false);
+              }}
+            >
+              <strong>{exportFormat === "png" ? ui.preparingPng : ui.exportPng}</strong>
+              <span>{ui.mobileExportPngDesc}</span>
+            </button>
+            <button
+              type="button"
+              className={styles.mobileExportActionRow}
+              disabled={isExporting}
+              onClick={() => {
+                setMobileExportOpen(false);
+                copyImageToClipboard(false);
+              }}
+            >
+              <strong>
+                {exportFormat === "copy"
+                  ? ui.copyingImage
+                  : copySuccess
+                    ? ui.copiedImage
+                    : ui.copyImage}
+              </strong>
+              <span>{ui.mobileCopyImageDesc}</span>
+            </button>
+            <button
+              type="button"
+              className={styles.mobileExportActionRow}
+              disabled={isExporting}
+              onClick={() => {
+                setMobileExportOpen(false);
+                handlePrint(false);
+              }}
+            >
+              <strong>{ui.printPdf}</strong>
+              <span>{ui.mobilePrintPdfDesc}</span>
+            </button>
+            <button
+              type="button"
+              className={`${styles.mobileExportActionRow} ${styles.mobileExportActionPrimary}`}
+              disabled={isExporting}
+              onClick={() => {
+                setMobileExportOpen(false);
+                downloadPdf(false);
+              }}
+            >
+              <strong>{exportFormat === "pdf" ? ui.preparingPdf : ui.downloadPdf}</strong>
+              <span>{ui.mobileDownloadPdfDesc}</span>
+            </button>
+          </div>
+        </div>
+      ) : null}
     </main>
   );
 }
