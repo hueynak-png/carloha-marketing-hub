@@ -174,12 +174,6 @@ export default function LiAutoHubClient({
           >
             {t.studioSheetBtn}
           </Link>
-          <Link
-            className={styles.heroSecondaryBtn}
-            href="/chinese-dealer-brochure?template=vipInvitation"
-          >
-            {t.vipInviteBtn}
-          </Link>
         </div>
       </section>
 

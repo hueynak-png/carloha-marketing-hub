@@ -7,13 +7,19 @@ import {
   defaultBrochureVehicleId,
   liAutoBrochureDefaults,
   promotionBrochureDefaults,
+  singleVehicleContactDefaults,
   vipInvitationDefaults,
   vipVenuePresets,
 } from "../lib/chineseDealerBrochureData";
+import {
+  computeSafeExportScale,
+  detectUnfilledPlaceholders,
+} from "../lib/brochureExportHelpers";
 import styles from "./ChineseDealerBrochure.module.css";
 
 const DRAFT_STORAGE_KEY = "carloha_brochure_studio_draft_v1";
 const MAX_UNDO_STEPS = 20;
+const ENABLE_VIP_INVITATION = false;
 
 const specRows = [
   { key: "dimensions", label: { CN: "车身尺寸", EN: "Size" }, marker: "MM" },
@@ -45,23 +51,37 @@ const studioCopy = {
     backToHub: "返回资料中心",
     productLabel: "Carloha Marketing Hub",
     studioTitle: "经销商宣传单工坊",
-    studioSubtitle: "在线编辑图文、理想旗舰单页与 VIP 邀请函，一键导出高清图片或 PDF。",
+    studioSubtitle: "在线编辑奇瑞单车宣传单、月度促销清单与理想旗舰报价单，支持一键复制图片、矢量打印或导出 PDF。",
+    copyImage: "复制图片",
+    copyingImage: "正在复制...",
+    copiedImage: "已复制到剪贴板",
+    copyError: "当前浏览器不支持直接复制图片，请改用“导出图片”。",
+    printPdf: "打印 / 矢量 PDF",
     exportPng: "导出图片 (PNG)",
     preparingPng: "正在生成图片...",
     downloadPdf: "导出 PDF",
     preparingPdf: "正在生成 PDF...",
-    stepsAria: "制作步骤",
-    steps: ["选择模板", "编辑文字和图片", "导出 PDF / 图片"],
+    zoomFit: "适应屏幕",
+    showContactBarLabel: "显示底部顾问联系方式栏",
+    setAsMain: "设为主图",
+    movePrev: "前移",
+    moveNext: "后移",
+    liAutoFooterPartner: "CARLOHA NIGERIA 官方授权合作伙伴",
     savePdf: "保存 PDF",
     savePng: "保存图片",
     cancel: "取消",
+    exportError: "导出失败，请检查网络或稍后重试。",
+    dismiss: "关闭",
+    placeholderWarningTitle: "检测到以下默认占位内容尚未修改：",
+    exportAnyway: "仍要导出",
+    backToEdit: "返回修改",
     setupEyebrow: "宣传单设置",
     settingsTitle: "模板与参数",
     settingsIntro: "先选择模板类型，再直接在右侧画布中点击编辑。",
     basicsTitle: "基础设置",
-    basicsDesc: "选择模板、车型、场地与语言版本。",
+    basicsDesc: "选择模板、车型与语言版本。",
     templateLabel: "模板类型",
-    templateSingle: "Chery / iCAUR 单车宣传单 (A4)",
+    templateSingle: "Chery 单车宣传单 (A4)",
     templatePromo: "月度促销清单 (长图)",
     templateLiAuto: "理想汽车旗舰报价单 (A4)",
     templateVip: "VIP 私享品鉴邀请函 (A5)",
@@ -132,23 +152,37 @@ const studioCopy = {
     backToHub: "Back to Marketing Hub",
     productLabel: "Carloha Marketing Hub",
     studioTitle: "Dealer Brochure Studio",
-    studioSubtitle: "Customize Chery brochures, Li Auto flagship sheets & VIP invitations, then export PNG or PDF.",
+    studioSubtitle: "Customize Chery brochures, monthly promo lists & Li Auto flagship sheets — copy image, print, or export PDF/PNG.",
+    copyImage: "Copy Image",
+    copyingImage: "Copying...",
+    copiedImage: "Copied to clipboard",
+    copyError: "Clipboard image copy is not supported here. Please use Export PNG.",
+    printPdf: "Print / Vector PDF",
     exportPng: "Export PNG",
     preparingPng: "Preparing PNG...",
     downloadPdf: "Download PDF",
     preparingPdf: "Preparing PDF...",
-    stepsAria: "Creation steps",
-    steps: ["Select template", "Edit text and images", "Export PDF / PNG"],
+    zoomFit: "Fit",
+    showContactBarLabel: "Show advisor contact bar",
+    setAsMain: "Set main",
+    movePrev: "Move earlier",
+    moveNext: "Move later",
+    liAutoFooterPartner: "CARLOHA NIGERIA AUTHORIZED PARTNER",
     savePdf: "Save PDF",
     savePng: "Save PNG",
     cancel: "Cancel",
+    exportError: "Export failed. Please check your connection and try again.",
+    dismiss: "Dismiss",
+    placeholderWarningTitle: "Some placeholder content has not been edited yet:",
+    exportAnyway: "Export anyway",
+    backToEdit: "Back to edit",
     setupEyebrow: "Brochure setup",
     settingsTitle: "Settings",
     settingsIntro: "Choose the brochure format, then edit directly on the canvas.",
     basicsTitle: "Basics",
-    basicsDesc: "Select the template, model, venue and language.",
+    basicsDesc: "Select the template, model and language.",
     templateLabel: "Template",
-    templateSingle: "Chery / iCAUR Brochure (A4)",
+    templateSingle: "Chery Brochure (A4)",
     templatePromo: "Promotion List",
     templateLiAuto: "Li Auto Flagship Sheet (A4)",
     templateVip: "VIP Preview Invitation (A5)",
@@ -408,15 +442,24 @@ function sanitizeVehicleStateForStorage(state) {
   return sanitized;
 }
 
+function cloneSingleVehicleContact(contact = singleVehicleContactDefaults) {
+  return {
+    enabled: Boolean(contact?.enabled),
+    advisorName: cloneLocalizedValue(contact?.advisorName ?? singleVehicleContactDefaults.advisorName),
+    advisorContact: cloneLocalizedValue(contact?.advisorContact ?? singleVehicleContactDefaults.advisorContact),
+    showroomNote: cloneLocalizedValue(contact?.showroomNote ?? singleVehicleContactDefaults.showroomNote),
+  };
+}
+
 function sanitizeLiAutoStateForStorage(state) {
   const sanitized = {};
   for (const [id, defaultVehicle] of Object.entries(liAutoBrochureDefaults)) {
     const currentVehicle = state[id] || cloneLiAutoVehicle(defaultVehicle);
     sanitized[id] = {
       ...cloneLiAutoVehicle(currentVehicle),
-      images: currentVehicle.images.map(img => ({
+      images: currentVehicle.images.map((img, idx) => ({
         ...img,
-        src: sanitizeImageSrc(img.src, ""),
+        src: sanitizeImageSrc(img.src, defaultVehicle.images[idx]?.src || ""),
       })),
     };
   }
@@ -453,7 +496,11 @@ function mergeLocalized(savedVal, defaultVal) {
   return cloneLocalizedValue(defaultVal);
 }
 
-const VALID_TEMPLATES = new Set(["singleVehicle", "promotionList", "liAutoBrochure", "vipInvitation"]);
+const VALID_TEMPLATES = new Set(
+  ENABLE_VIP_INVITATION
+    ? ["singleVehicle", "promotionList", "liAutoBrochure", "vipInvitation"]
+    : ["singleVehicle", "promotionList", "liAutoBrochure"]
+);
 
 function mergeSavedDraft(raw) {
   if (!raw || typeof raw !== "object") return null;
@@ -524,7 +571,7 @@ function mergeSavedDraft(raw) {
         },
         images: def.images.map((defImg, idx) => ({
           ...defImg,
-          src: sanitizeImageSrc(saved.images?.[idx]?.src, ""),
+          src: sanitizeImageSrc(saved.images?.[idx]?.src, defImg.src),
         })),
       };
     }
@@ -600,6 +647,20 @@ function mergeSavedDraft(raw) {
     };
   }
 
+  const defaultSingleContact = cloneSingleVehicleContact(singleVehicleContactDefaults);
+  const savedSingleContact =
+    raw.singleVehicleContact && typeof raw.singleVehicleContact === "object"
+      ? raw.singleVehicleContact
+      : null;
+  const mergedSingleContact = savedSingleContact
+    ? {
+        enabled: Boolean(savedSingleContact.enabled),
+        advisorName: mergeLocalized(savedSingleContact.advisorName, defaultSingleContact.advisorName),
+        advisorContact: mergeLocalized(savedSingleContact.advisorContact, defaultSingleContact.advisorContact),
+        showroomNote: mergeLocalized(savedSingleContact.showroomNote, defaultSingleContact.showroomNote),
+      }
+    : defaultSingleContact;
+
   return {
     templateId: VALID_TEMPLATES.has(raw.templateId) ? raw.templateId : "singleVehicle",
     selectedVehicleId: raw.selectedVehicleId && mergedVehicles[raw.selectedVehicleId]
@@ -611,18 +672,17 @@ function mergeSavedDraft(raw) {
     brochureLanguage: raw.brochureLanguage === "EN" ? "EN" : "CN",
     vehicleStateById: mergedVehicles,
     liAutoStateById: mergedLiAuto,
+    singleVehicleContact: mergedSingleContact,
     vipInvitation: mergedVip,
     promotionBrochure: mergedPromo,
   };
 }
 
 function getPromoCanvasHeightPx(vehicleCount) {
-  if (vehicleCount === 9) return 2117;
-  return Math.max(520, Math.round(330 + vehicleCount * 198));
+  return Math.max(520, Math.round(330 + vehicleCount * 204));
 }
 
 function getPromoPdfHeightMm(vehicleCount, heightPx) {
-  if (vehicleCount === 9) return 560;
   return Math.round(210 * (heightPx / 794));
 }
 
@@ -631,6 +691,20 @@ function EditableText({ value, className, onChange, multiline = false, ariaLabel
     const nextValue = event.currentTarget.innerText;
     if (nextValue !== value) {
       onChange(nextValue);
+    }
+  }
+
+  function handlePaste(event) {
+    event.preventDefault();
+    const text = event.clipboardData?.getData("text/plain") ?? "";
+    const normalized = multiline ? text : text.replace(/\r?\n+/g, " ");
+    document.execCommand?.("insertText", false, normalized);
+  }
+
+  function handleKeyDown(event) {
+    if (!multiline && event.key === "Enter") {
+      event.preventDefault();
+      event.currentTarget.blur();
     }
   }
 
@@ -645,6 +719,8 @@ function EditableText({ value, className, onChange, multiline = false, ariaLabel
       suppressHydrationWarning
       spellCheck={false}
       onBlur={handleBlur}
+      onPaste={handlePaste}
+      onKeyDown={handleKeyDown}
     >
       {value}
     </span>
@@ -679,12 +755,14 @@ function ImageSlot({
   className,
   dragIndex,
   dropIndex,
+  totalCount = 0,
   isDragging,
   isDropTarget,
   onDragStart,
   onDragOver,
   onDrop,
   onDragEnd,
+  onMoveImage,
   onReplace,
   draggable = true,
   fit = "cover",
@@ -822,6 +900,37 @@ function ImageSlot({
         />
       ) : null}
       {draggable && image.src ? <span className={styles.dragHint}>{ui.drag}</span> : null}
+      {draggable && image.src && onMoveImage ? (
+        <div className={styles.slotQuickActions}>
+          {dragIndex > 0 ? (
+            <button
+              type="button"
+              onClick={() => onMoveImage(dragIndex, 0)}
+              aria-label={ui.setAsMain}
+            >
+              {ui.setAsMain}
+            </button>
+          ) : null}
+          {dragIndex > 0 ? (
+            <button
+              type="button"
+              onClick={() => onMoveImage(dragIndex, dragIndex - 1)}
+              aria-label={ui.movePrev}
+            >
+              ←
+            </button>
+          ) : null}
+          {dragIndex < totalCount - 1 ? (
+            <button
+              type="button"
+              onClick={() => onMoveImage(dragIndex, dragIndex + 1)}
+              aria-label={ui.moveNext}
+            >
+              →
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       <button
         className={styles.replaceButton}
         type="button"
@@ -1052,7 +1161,7 @@ function LiAutoBrochureTemplate({
             onReplace={onReplaceImage}
             ui={ui}
           />
-          <div className={styles.liAutoSubSlots}>
+          <div className={`${styles.liAutoSubSlots} ${subPhotos.every(img => !img.src) ? styles.liAutoSubSlotsEmpty : ""}`}>
             {subPhotos.map(img => (
               <ImageSlot
                 key={img.id}
@@ -1102,7 +1211,10 @@ function LiAutoBrochureTemplate({
             onChange={value => onUpdateSpec("advisor", value)}
           />
         </div>
-        <img className={styles.liAutoFooterLogo} src="/logo.png" alt="Carloha logo" />
+        <div className={styles.liAutoFooterBrand}>
+          <img className={styles.liAutoFooterLogo} src="/logo.png" alt="Carloha logo" />
+          <span className={styles.liAutoFooterPartner}>{ui.liAutoFooterPartner}</span>
+        </div>
       </footer>
     </article>
   );
@@ -1233,16 +1345,23 @@ export default function ChineseDealerBrochure() {
   const [brochureLanguage, setBrochureLanguage] = useState("CN");
   const [vehicleStateById, setVehicleStateById] = useState(buildInitialVehicleState);
   const [liAutoStateById, setLiAutoStateById] = useState(buildInitialLiAutoState);
+  const [singleVehicleContact, setSingleVehicleContact] = useState(() => cloneSingleVehicleContact());
   const [vipInvitation, setVipInvitation] = useState(() => cloneVipInvitation(vipInvitationDefaults));
   const [promotionBrochure, setPromotionBrochure] = useState(() => clonePromotionBrochure(promotionBrochureDefaults));
   const [undoStack, setUndoStack] = useState([]);
   const [hasSavedDraft, setHasSavedDraft] = useState(false);
   const [exportFormat, setExportFormat] = useState(null);
+  const [copySuccess, setCopySuccess] = useState(false);
+  const [exportError, setExportError] = useState(null);
+  const [pendingPlaceholderWarning, setPendingPlaceholderWarning] = useState(null);
   const [pendingShare, setPendingShare] = useState(null);
   const [draggedImageIndex, setDraggedImageIndex] = useState(null);
   const [dropTargetIndex, setDropTargetIndex] = useState(null);
+  const [zoomMode, setZoomMode] = useState("fit");
+  const [railWidth, setRailWidth] = useState(0);
   const hasLoadedDraftRef = useRef(false);
   const brochureRef = useRef(null);
+  const previewRailRef = useRef(null);
 
   const ui = studioCopy[brochureLanguage] || studioCopy.CN;
   const isExporting = exportFormat !== null;
@@ -1308,6 +1427,7 @@ export default function ChineseDealerBrochure() {
           setBrochureLanguage(parsed.brochureLanguage);
           setVehicleStateById(parsed.vehicleStateById);
           setLiAutoStateById(parsed.liAutoStateById);
+          setSingleVehicleContact(parsed.singleVehicleContact);
           setVipInvitation(parsed.vipInvitation);
           setPromotionBrochure(parsed.promotionBrochure);
           setHasSavedDraft(true);
@@ -1335,6 +1455,37 @@ export default function ChineseDealerBrochure() {
   }, []);
 
   useEffect(() => {
+    const railElement = previewRailRef.current;
+    if (!railElement) return undefined;
+
+    function updateRailWidth() {
+      setRailWidth(railElement.clientWidth || 0);
+    }
+
+    updateRailWidth();
+
+    if (typeof ResizeObserver !== "undefined") {
+      const observer = new ResizeObserver(updateRailWidth);
+      observer.observe(railElement);
+      return () => observer.disconnect();
+    }
+
+    window.addEventListener("resize", updateRailWidth);
+    return () => window.removeEventListener("resize", updateRailWidth);
+  }, []);
+
+  useEffect(() => {
+    if (!copySuccess) return undefined;
+    const timer = window.setTimeout(() => setCopySuccess(false), 2600);
+    return () => window.clearTimeout(timer);
+  }, [copySuccess]);
+
+  useEffect(() => {
+    setExportError(null);
+    setPendingPlaceholderWarning(null);
+  }, [templateId, selectedVehicleId, selectedLiAutoModelId, brochureLanguage]);
+
+  useEffect(() => {
     if (!hasLoadedDraftRef.current) return;
     try {
       const payload = {
@@ -1344,6 +1495,7 @@ export default function ChineseDealerBrochure() {
         brochureLanguage,
         vehicleStateById: sanitizeVehicleStateForStorage(vehicleStateById),
         liAutoStateById: sanitizeLiAutoStateForStorage(liAutoStateById),
+        singleVehicleContact: cloneSingleVehicleContact(singleVehicleContact),
         vipInvitation: cloneVipInvitation(vipInvitation),
         promotionBrochure: sanitizePromotionForStorage(promotionBrochure),
       };
@@ -1359,11 +1511,14 @@ export default function ChineseDealerBrochure() {
     brochureLanguage,
     vehicleStateById,
     liAutoStateById,
+    singleVehicleContact,
     vipInvitation,
     promotionBrochure,
   ]);
 
   function pushUndoSnapshot() {
+    setExportError(null);
+    setPendingPlaceholderWarning(null);
     setUndoStack(current => [
       ...current.slice(-(MAX_UNDO_STEPS - 1)),
       {
@@ -1373,6 +1528,7 @@ export default function ChineseDealerBrochure() {
         liAutoStateById: Object.fromEntries(
           Object.entries(liAutoStateById).map(([id, vehicle]) => [id, cloneLiAutoVehicle(vehicle)])
         ),
+        singleVehicleContact: cloneSingleVehicleContact(singleVehicleContact),
         vipInvitation: cloneVipInvitation(vipInvitation),
         promotionBrochure: clonePromotionBrochure(promotionBrochure),
       },
@@ -1385,6 +1541,9 @@ export default function ChineseDealerBrochure() {
     setUndoStack(current => current.slice(0, -1));
     setVehicleStateById(previous.vehicleStateById);
     setLiAutoStateById(previous.liAutoStateById);
+    if (previous.singleVehicleContact) {
+      setSingleVehicleContact(previous.singleVehicleContact);
+    }
     setVipInvitation(previous.vipInvitation);
     setPromotionBrochure(previous.promotionBrochure);
   }
@@ -1394,12 +1553,29 @@ export default function ChineseDealerBrochure() {
     setUndoStack([]);
     setVehicleStateById(buildInitialVehicleState());
     setLiAutoStateById(buildInitialLiAutoState());
+    setSingleVehicleContact(cloneSingleVehicleContact());
     setVipInvitation(cloneVipInvitation(vipInvitationDefaults));
     setPromotionBrochure(clonePromotionBrochure(promotionBrochureDefaults));
     try {
       localStorage.removeItem(DRAFT_STORAGE_KEY);
     } catch {}
     setHasSavedDraft(false);
+  }
+
+  function toggleSingleVehicleContact() {
+    pushUndoSnapshot();
+    setSingleVehicleContact(current => ({
+      ...current,
+      enabled: !current.enabled,
+    }));
+  }
+
+  function updateSingleVehicleContactField(key, value) {
+    pushUndoSnapshot();
+    setSingleVehicleContact(current => ({
+      ...current,
+      [key]: setLocalizedValue(current[key], brochureLanguage, value),
+    }));
   }
 
   function updateCurrentVehicle(updater) {
@@ -1619,21 +1795,33 @@ export default function ChineseDealerBrochure() {
     setPendingShare(null);
   }
 
-  async function captureBrochureCanvas(scale) {
+  async function captureBrochureCanvas(preferredScale) {
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      await document.fonts.ready;
+    }
     await new Promise(resolve => window.requestAnimationFrame(resolve));
     await waitForImages(brochureRef.current);
     await new Promise(resolve => window.requestAnimationFrame(resolve));
 
+    const width = brochureRef.current.scrollWidth || 794;
+    const height = brochureRef.current.scrollHeight || 1123;
+    const safeScale = computeSafeExportScale({
+      width,
+      height,
+      preferredScale,
+      isIOS: isIOSDevice(),
+    });
+
     const { default: html2canvas } = await import("html2canvas");
     return html2canvas(brochureRef.current, {
       backgroundColor: isVipInvitation ? "#002D28" : "#ffffff",
-      scale,
+      scale: safeScale,
       useCORS: true,
       allowTaint: true,
       imageTimeout: 0,
       logging: false,
-      windowWidth: brochureRef.current.scrollWidth,
-      windowHeight: brochureRef.current.scrollHeight,
+      windowWidth: width,
+      windowHeight: height,
     });
   }
 
@@ -1650,9 +1838,33 @@ export default function ChineseDealerBrochure() {
     return `${currentVehicle.label || selectedVehicleId}-${brochureLanguage}-Dealer-Brochure.${extension}`;
   }
 
-  async function downloadPdf() {
+  function checkPlaceholdersBeforeAction(format) {
+    setExportError(null);
+    const warnings = detectUnfilledPlaceholders({
+      templateId,
+      language: brochureLanguage,
+      currentVehicle,
+      currentLiAutoVehicle,
+      vipInvitation,
+      singleVehicleContact,
+      visiblePromoVehicles,
+      promotionBrochure,
+    });
+    if (warnings.length > 0) {
+      setPendingPlaceholderWarning({ format, warnings });
+      return false;
+    }
+    return true;
+  }
+
+  async function downloadPdf(skipPlaceholderCheck = false) {
     if (!brochureRef.current || isExporting) return;
 
+    if (!skipPlaceholderCheck && !checkPlaceholdersBeforeAction("pdf")) {
+      return;
+    }
+
+    setPendingPlaceholderWarning(null);
     setPendingShare(null);
     setExportFormat("pdf");
 
@@ -1693,14 +1905,22 @@ export default function ChineseDealerBrochure() {
       }
 
       pdf.save(fileName);
+    } catch (error) {
+      console.error("Brochure PDF export failed:", error);
+      setExportError(ui.exportError);
     } finally {
       setExportFormat(null);
     }
   }
 
-  async function downloadPng() {
+  async function downloadPng(skipPlaceholderCheck = false) {
     if (!brochureRef.current || isExporting) return;
 
+    if (!skipPlaceholderCheck && !checkPlaceholdersBeforeAction("png")) {
+      return;
+    }
+
+    setPendingPlaceholderWarning(null);
     setPendingShare(null);
     setExportFormat("png");
 
@@ -1728,14 +1948,91 @@ export default function ChineseDealerBrochure() {
       }
 
       downloadBlob(blob, fileName);
+    } catch (error) {
+      console.error("Brochure PNG export failed:", error);
+      setExportError(ui.exportError);
     } finally {
       setExportFormat(null);
     }
   }
 
+  async function copyImageToClipboard(skipPlaceholderCheck = false) {
+    if (!brochureRef.current || isExporting) return;
+
+    if (!skipPlaceholderCheck && !checkPlaceholdersBeforeAction("copy")) {
+      return;
+    }
+
+    if (!navigator.clipboard?.write || typeof ClipboardItem === "undefined") {
+      setExportError(ui.copyError);
+      return;
+    }
+
+    setPendingPlaceholderWarning(null);
+    setCopySuccess(false);
+    setExportFormat("copy");
+
+    try {
+      const canvas = await captureBrochureCanvas(2.5);
+      const blob = await new Promise((resolve, reject) => {
+        canvas.toBlob(result => {
+          if (result) resolve(result);
+          else reject(new Error("Clipboard PNG capture failed."));
+        }, "image/png");
+      });
+
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      setCopySuccess(true);
+      trackBrochureExport({
+        templateId,
+        vehicle: activeModelName,
+        format: "copy",
+        language: brochureLanguage,
+      });
+    } catch (error) {
+      console.error("Brochure clipboard copy failed:", error);
+      setExportError(ui.copyError);
+    } finally {
+      setExportFormat(null);
+    }
+  }
+
+  function handlePrint(skipPlaceholderCheck = false) {
+    if (isExporting) return;
+
+    if (!skipPlaceholderCheck && !checkPlaceholdersBeforeAction("print")) {
+      return;
+    }
+
+    setPendingPlaceholderWarning(null);
+    trackBrochureExport({
+      templateId,
+      vehicle: activeModelName,
+      format: "print",
+      language: brochureLanguage,
+    });
+    window.print();
+  }
+
   const showWarrantyTagline = currentVehicle.showWarrantyTagline !== false;
+  const canvasBaseWidth = isVipInvitation ? 559 : 794;
+  const canvasBaseHeight = isVipInvitation ? 794 : isPromotionList ? promoHeightPx : 1123;
+  const fitScale = railWidth > 0 ? Math.min(1, Math.max(0.32, (railWidth - 36) / canvasBaseWidth)) : 1;
+  const activeScale = isExporting ? 1 : zoomMode === "fit" ? fitScale : zoomMode;
   const pageShellClass = `${styles.pageShell} ${isPromotionList ? styles.promotionPageShell : ""} ${isVipInvitation ? styles.vipPageShell : ""} ${isExporting ? styles.exportingShell : ""}`;
-  const pageShellStyle = isPromotionList ? { height: `${promoHeightPx}px` } : undefined;
+  const pageShellStyle = {
+    width: `${Math.round(canvasBaseWidth * activeScale)}px`,
+    height: `${Math.round(canvasBaseHeight * activeScale)}px`,
+  };
+  const scaleWrapStyle =
+    activeScale !== 1
+      ? {
+          width: `${canvasBaseWidth}px`,
+          height: `${canvasBaseHeight}px`,
+          transform: `scale(${activeScale})`,
+          transformOrigin: "top left",
+        }
+      : undefined;
 
   return (
     <main className={styles.page}>
@@ -1755,7 +2052,27 @@ export default function ChineseDealerBrochure() {
           <button
             className={styles.secondaryActionButton}
             type="button"
-            onClick={downloadPng}
+            onClick={() => copyImageToClipboard(false)}
+            disabled={isExporting}
+          >
+            {exportFormat === "copy"
+              ? ui.copyingImage
+              : copySuccess
+                ? ui.copiedImage
+                : ui.copyImage}
+          </button>
+          <button
+            className={styles.secondaryActionButton}
+            type="button"
+            onClick={() => handlePrint(false)}
+            disabled={isExporting}
+          >
+            {ui.printPdf}
+          </button>
+          <button
+            className={styles.secondaryActionButton}
+            type="button"
+            onClick={() => downloadPng(false)}
             disabled={isExporting}
           >
             {exportFormat === "png" ? ui.preparingPng : ui.exportPng}
@@ -1763,7 +2080,7 @@ export default function ChineseDealerBrochure() {
           <button
             className={styles.downloadButton}
             type="button"
-            onClick={downloadPdf}
+            onClick={() => downloadPdf(false)}
             disabled={isExporting}
           >
             {exportFormat === "pdf" ? ui.preparingPdf : ui.downloadPdf}
@@ -1771,14 +2088,47 @@ export default function ChineseDealerBrochure() {
         </div>
       </header>
 
-      <ol className={styles.steps} aria-label={ui.stepsAria}>
-        {ui.steps.map((step, index) => (
-          <li key={step}>
-            <span>{index + 1}</span>
-            <strong>{step}</strong>
-          </li>
-        ))}
-      </ol>
+      {exportError ? (
+        <div className={styles.exportErrorBanner} role="alert">
+          <span>{exportError}</span>
+          <button type="button" onClick={() => setExportError(null)}>{ui.dismiss}</button>
+        </div>
+      ) : null}
+
+      {pendingPlaceholderWarning ? (
+        <div className={styles.exportWarningBanner} role="alertdialog" aria-labelledby="brochurePlaceholderWarningTitle">
+          <div className={styles.exportWarningCopy}>
+            <strong id="brochurePlaceholderWarningTitle">{ui.placeholderWarningTitle}</strong>
+            <ul>
+              {pendingPlaceholderWarning.warnings.map(warning => (
+                <li key={warning}>{warning}</li>
+              ))}
+            </ul>
+          </div>
+          <div className={styles.exportWarningActions}>
+            <button
+              type="button"
+              onClick={() => {
+                const targetFormat = pendingPlaceholderWarning.format;
+                if (targetFormat === "pdf") {
+                  downloadPdf(true);
+                } else if (targetFormat === "copy") {
+                  copyImageToClipboard(true);
+                } else if (targetFormat === "print") {
+                  handlePrint(true);
+                } else {
+                  downloadPng(true);
+                }
+              }}
+            >
+              {ui.exportAnyway}
+            </button>
+            <button type="button" onClick={() => setPendingPlaceholderWarning(null)}>
+              {ui.backToEdit}
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       {pendingShare ? (
         <div className={styles.savePrompt} role="status">
@@ -1818,7 +2168,9 @@ export default function ChineseDealerBrochure() {
                   <option value="singleVehicle">{ui.templateSingle}</option>
                   <option value="promotionList">{ui.templatePromo}</option>
                   <option value="liAutoBrochure">{ui.templateLiAuto}</option>
-                  <option value="vipInvitation">{ui.templateVip}</option>
+                  {ENABLE_VIP_INVITATION ? (
+                    <option value="vipInvitation">{ui.templateVip}</option>
+                  ) : null}
                 </select>
               </div>
 
@@ -1888,6 +2240,17 @@ export default function ChineseDealerBrochure() {
                   </button>
                 </div>
               </div>
+
+              {isSingleVehicle ? (
+                <label className={styles.contactToggleRow}>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(singleVehicleContact.enabled)}
+                    onChange={toggleSingleVehicleContact}
+                  />
+                  <span>{ui.showContactBarLabel}</span>
+                </label>
+              ) : null}
             </div>
           </section>
 
@@ -1927,23 +2290,6 @@ export default function ChineseDealerBrochure() {
                 >
                   {ui.reset}
                 </button>
-              </div>
-            </div>
-
-            <div className={styles.editModes}>
-              <div className={styles.editMode}>
-                <span aria-hidden="true">Aa</span>
-                <div>
-                  <strong>{ui.textModeTitle}</strong>
-                  <small>{ui.textModeDesc}</small>
-                </div>
-              </div>
-              <div className={styles.editMode}>
-                <span aria-hidden="true">IMG</span>
-                <div>
-                  <strong>{ui.imageModeTitle}</strong>
-                  <small>{ui.imageModeDesc}</small>
-                </div>
               </div>
             </div>
           </section>
@@ -2019,6 +2365,29 @@ export default function ChineseDealerBrochure() {
               <p className={styles.previewDescription}>{ui.previewDesc}</p>
             </div>
             <div className={styles.previewMeta}>
+              <div className={styles.zoomControls} role="group" aria-label="Preview zoom">
+                <button
+                  type="button"
+                  className={zoomMode === "fit" ? styles.zoomButtonActive : ""}
+                  onClick={() => setZoomMode("fit")}
+                >
+                  {ui.zoomFit}
+                </button>
+                <button
+                  type="button"
+                  className={zoomMode === 0.75 ? styles.zoomButtonActive : ""}
+                  onClick={() => setZoomMode(0.75)}
+                >
+                  75%
+                </button>
+                <button
+                  type="button"
+                  className={zoomMode === 1 ? styles.zoomButtonActive : ""}
+                  onClick={() => setZoomMode(1)}
+                >
+                  100%
+                </button>
+              </div>
               <span className={styles.editingBadge}>
                 <i aria-hidden="true" />
                 {`${ui.editingPrefix} ${activeModelName}`}
@@ -2027,9 +2396,14 @@ export default function ChineseDealerBrochure() {
             </div>
           </div>
 
-          <div className={styles.previewRail} aria-label={`${templateLabel} ${ui.previewAriaSuffix}`}>
+          <div
+            ref={previewRailRef}
+            className={styles.previewRail}
+            aria-label={`${templateLabel} ${ui.previewAriaSuffix}`}
+          >
             <div className={pageShellClass} style={pageShellStyle}>
-              <div ref={brochureRef} className={isExporting ? styles.exporting : ""}>
+              <div className={styles.canvasScaleWrap} style={scaleWrapStyle}>
+                <div ref={brochureRef} className={isExporting ? styles.exporting : ""}>
                 {isPromotionList ? (
                   <PromotionTemplate
                     brochure={promotionBrochure}
@@ -2057,7 +2431,9 @@ export default function ChineseDealerBrochure() {
                     onUpdateField={updateVipField}
                   />
                 ) : (
-                  <article className={`${styles.a4Page} ${brochureLanguage === "EN" ? styles.englishBrochure : ""}`}>
+                  <article
+                    className={`${styles.a4Page} ${brochureLanguage === "EN" ? styles.englishBrochure : ""} ${singleVehicleContact.enabled ? styles.withContactBar : ""}`}
+                  >
                     <div className={styles.topAccent} />
                     <div className={styles.bottomAccent} />
 
@@ -2092,7 +2468,13 @@ export default function ChineseDealerBrochure() {
                               <EditableText
                                 value={currentCopy.specs[row.key]}
                                 ariaLabel={`${row.label[brochureLanguage]} ${ui.ariaValueSuffix}`}
-                                className={row.key === "price" || row.key === "warranty" || row.key === "maintenance" ? styles.strongValue : styles.specValue}
+                                className={
+                                  row.key === "price"
+                                    ? styles.strongValue
+                                    : row.key === "warranty" || row.key === "maintenance"
+                                      ? styles.specEmphasis
+                                      : styles.specValue
+                                }
                                 multiline={row.key !== "dimensions" && row.key !== "tireSize"}
                                 onChange={value => updateSpec(row.key, value)}
                               />
@@ -2108,12 +2490,14 @@ export default function ChineseDealerBrochure() {
                         className={styles.heroImage}
                         dragIndex={0}
                         dropIndex={0}
+                        totalCount={visibleImages.length}
                         isDragging={draggedImageIndex === 0}
                         isDropTarget={dropTargetIndex === 0 && draggedImageIndex !== null}
                         onDragStart={handleImageDragStart}
                         onDragOver={handleImageDragOver}
                         onDrop={handleImageDrop}
                         onDragEnd={handleImageDragEnd}
+                        onMoveImage={moveImage}
                         onReplace={replaceImage}
                         ui={ui}
                       />
@@ -2130,20 +2514,48 @@ export default function ChineseDealerBrochure() {
                             imageShiftY={image.shiftY ?? 0}
                             dragIndex={imageIndex}
                             dropIndex={imageIndex}
+                            totalCount={visibleImages.length}
                             isDragging={draggedImageIndex === imageIndex}
                             isDropTarget={dropTargetIndex === imageIndex && draggedImageIndex !== null}
                             onDragStart={handleImageDragStart}
                             onDragOver={handleImageDragOver}
                             onDrop={handleImageDrop}
                             onDragEnd={handleImageDragEnd}
+                            onMoveImage={moveImage}
                             onReplace={replaceImage}
                             ui={ui}
                           />
                         );
                       })}
                     </section>
+
+                    {singleVehicleContact.enabled ? (
+                      <footer className={styles.singleContactBar}>
+                        <div className={styles.singleContactMain}>
+                          <EditableText
+                            value={getLocalizedValue(singleVehicleContact.advisorName, brochureLanguage)}
+                            ariaLabel="Advisor name"
+                            className={styles.singleContactName}
+                            onChange={val => updateSingleVehicleContactField("advisorName", val)}
+                          />
+                          <EditableText
+                            value={getLocalizedValue(singleVehicleContact.advisorContact, brochureLanguage)}
+                            ariaLabel="Advisor contact"
+                            className={styles.singleContactValue}
+                            onChange={val => updateSingleVehicleContactField("advisorContact", val)}
+                          />
+                        </div>
+                        <EditableText
+                          value={getLocalizedValue(singleVehicleContact.showroomNote, brochureLanguage)}
+                          ariaLabel="Showroom note"
+                          className={styles.singleContactNote}
+                          onChange={val => updateSingleVehicleContactField("showroomNote", val)}
+                        />
+                      </footer>
+                    ) : null}
                   </article>
                 )}
+                </div>
               </div>
             </div>
           </div>

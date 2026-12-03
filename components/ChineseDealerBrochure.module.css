@@ -1,9 +1,9 @@
 .page {
   min-height: 100vh;
-  padding: 24px 28px 48px;
+  padding: 18px 24px 40px;
   background: #f3f5f8;
   color: #101827;
-  font-family: Inter, "Noto Sans SC", "Microsoft YaHei", Arial, sans-serif;
+  font-family: var(--font-sans, "IBM Plex Sans", "Noto Sans SC", "Microsoft YaHei", Arial, sans-serif);
   overflow-x: hidden;
 }
 
@@ -11,10 +11,10 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 28px;
+  gap: 22px;
   max-width: 1360px;
-  margin: 0 auto;
-  padding: 18px 20px;
+  margin: 0 auto 16px;
+  padding: 14px 18px;
   border: 1px solid #dde3eb;
   border-top: 3px solid #f15a24;
   border-radius: 10px;
@@ -313,9 +313,32 @@
 
 .appBarActions {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
+}
+
+.contactToggleRow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border: 1px solid #dde3eb;
+  border-radius: 9px;
+  background: #f8fafc;
+  color: #1e293b;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.contactToggleRow input {
+  width: 16px;
+  height: 16px;
+  accent-color: #f15a24;
+  cursor: pointer;
 }
 
 .secondaryActionButton {
@@ -666,7 +689,7 @@
   overflow: hidden;
   color: #101827;
   font-size: 13px;
-  font-weight: 850;
+  font-weight: 800;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -701,6 +724,106 @@
   background: #d8dde4;
 }
 
+.exportWarningBanner,
+.exportErrorBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  max-width: 1360px;
+  margin: 0 auto 14px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(16, 24, 39, 0.06);
+}
+
+.exportWarningBanner {
+  border: 1px solid #f5c29b;
+  background: #fff8f2;
+  color: #1e293b;
+}
+
+.exportErrorBanner {
+  border: 1px solid #f5b8b8;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.exportWarningCopy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.exportWarningCopy strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: #9a3412;
+}
+
+.exportWarningCopy ul {
+  margin: 0;
+  padding-left: 18px;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.exportWarningActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.exportWarningActions button,
+.exportErrorBanner button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.16s ease, transform 0.12s ease;
+}
+
+.exportWarningActions button:first-child {
+  background: #f15a24;
+  color: #ffffff;
+}
+
+.exportWarningActions button:first-child:hover {
+  background: #dc4e1d;
+}
+
+.exportWarningActions button:last-child {
+  background: #e5e7eb;
+  color: #334155;
+}
+
+.exportWarningActions button:last-child:hover {
+  background: #d8dde4;
+}
+
+.exportErrorBanner button {
+  background: #991b1b;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.exportErrorBanner button:hover {
+  background: #7f1d1d;
+}
+
+.exportWarningActions button:focus-visible,
+.exportErrorBanner button:focus-visible {
+  outline: 3px solid rgba(241, 90, 36, 0.22);
+  outline-offset: 2px;
+}
+
 .previewPanel {
   min-width: 0;
   overflow: hidden;
@@ -718,9 +841,43 @@
 
 .previewMeta {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   flex: 0 0 auto;
+}
+
+.zoomControls {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid #dfe4eb;
+  border-radius: 999px;
+  background: #f8fafc;
+}
+
+.zoomControls button {
+  min-height: 24px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.zoomControls button:hover:not(.zoomButtonActive) {
+  background: #edf1f5;
+  color: #1e293b;
+}
+
+.zoomControls .zoomButtonActive {
+  background: #253044;
+  color: #ffffff;
 }
 
 .editingBadge,
@@ -758,7 +915,7 @@
   align-items: flex-start;
   width: 100%;
   overflow-x: auto;
-  padding: 24px;
+  padding: 18px;
   background: #e8ecf1;
 }
 
@@ -768,18 +925,24 @@
   height: 1123px;
 }
 
+.canvasScaleWrap {
+  position: relative;
+  flex: 0 0 auto;
+}
+
 .a4Page {
   position: relative;
   flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
   width: 794px;
   height: 1123px;
   overflow: hidden;
-  padding: 44px 42px 38px;
+  padding: 40px 42px 36px;
   background:
-    radial-gradient(ellipse at 15% 20%, rgba(255, 124, 28, 0.14), transparent 55%),
-    radial-gradient(ellipse at 85% 85%, rgba(255, 154, 82, 0.1), transparent 50%),
-    radial-gradient(ellipse at 50% 50%, rgba(255, 231, 214, 0.25), transparent 70%),
-    linear-gradient(135deg, #fff8f2 0%, #ffffff 35%, #fefaf6 70%, #fff8f2 100%),
+    radial-gradient(ellipse at 15% 18%, rgba(255, 124, 28, 0.08), transparent 55%),
+    radial-gradient(ellipse at 85% 85%, rgba(255, 154, 82, 0.06), transparent 50%),
+    linear-gradient(135deg, #fffaf6 0%, #ffffff 42%, #fffcf9 100%),
     #ffffff;
   box-shadow: 0 24px 70px rgba(16, 24, 39, 0.18);
 }
@@ -815,14 +978,14 @@
   grid-template-columns: minmax(0, 1fr) 210px;
   align-items: start;
   gap: 24px;
-  margin-bottom: 26px;
+  margin-bottom: 18px;
 }
 
 .title {
   display: block;
   min-height: 76px;
   color: #080d16;
-  font-family: 'Manrope', 'Noto Sans SC', sans-serif;
+  font-family: var(--font-display, "Archivo", "Noto Sans SC", sans-serif);
   font-size: 24px;
   font-weight: 800;
   letter-spacing: -0.015em;
@@ -852,8 +1015,8 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-bottom: 20px;
-  padding: 7px 18px;
+  margin-bottom: 14px;
+  padding: 6px 18px;
   border: 1px solid rgba(241, 90, 36, 0.25);
   border-radius: 8px;
   background: rgba(255, 248, 242, 0.85);
@@ -866,7 +1029,7 @@
 .warrantyHighlight {
   color: #f15a24;
   font-size: 20px;
-  font-weight: 950;
+  font-weight: 900;
 }
 
 .heroRow {
@@ -911,7 +1074,7 @@
   border-radius: 50%;
   color: #f15a24;
   font-size: 11px;
-  font-weight: 950;
+  font-weight: 900;
   letter-spacing: 0;
 }
 
@@ -919,7 +1082,7 @@
   min-width: 0;
   color: #121826;
   font-size: 17px;
-  font-weight: 850;
+  font-weight: 800;
   line-height: 1.35;
 }
 
@@ -928,14 +1091,20 @@
 }
 
 .specValue,
+.specEmphasis,
 .strongValue {
   display: inline;
   min-width: 40px;
 }
 
+.specEmphasis {
+  color: #121826;
+  font-weight: 800;
+}
+
 .strongValue {
-  color: #ed1c24;
-  font-weight: 950;
+  color: #e5391b;
+  font-weight: 900;
 }
 
 .englishBrochure .specRow {
@@ -1003,7 +1172,7 @@
   background: rgba(255, 255, 255, 0.9);
   color: #1f2937;
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 800;
   opacity: 0;
   transform: translateY(4px);
   transition: opacity 0.18s ease, transform 0.18s ease;
@@ -1023,12 +1192,119 @@
 .imageGrid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-auto-rows: 166px;
-  gap: 14px;
+  grid-auto-rows: 162px;
+  gap: 12px;
 }
 
 .imageGrid .imageSlot {
   grid-column: span 3;
+}
+
+.withContactBar .header {
+  margin-bottom: 12px;
+}
+
+.withContactBar .warrantyTagline {
+  margin-bottom: 10px;
+  padding: 5px 14px;
+}
+
+.withContactBar .heroRow {
+  margin-bottom: 10px;
+}
+
+.withContactBar .specCard {
+  min-height: 316px;
+  padding: 10px 14px;
+}
+
+.withContactBar .specRow {
+  min-height: 48px;
+}
+
+.withContactBar .heroImage {
+  height: 316px;
+}
+
+.withContactBar .imageGrid {
+  grid-auto-rows: 148px;
+  gap: 10px;
+}
+
+.singleContactBar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: auto;
+  padding: 10px 16px;
+  border: 1px solid rgba(241, 90, 36, 0.25);
+  border-radius: 10px;
+  background: rgba(255, 250, 245, 0.92);
+}
+
+.singleContactMain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.singleContactName {
+  color: #101827;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.singleContactValue {
+  color: #d94e1d;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.singleContactNote {
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.slotQuickActions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.imageSlot:hover .slotQuickActions,
+.imageSlot:focus-within .slotQuickActions {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.slotQuickActions button {
+  min-height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: rgba(16, 24, 39, 0.84);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.slotQuickActions button:hover {
+  background: #f15a24;
 }
 
 .replaceButton {
@@ -1043,7 +1319,7 @@
   background: rgba(16, 24, 39, 0.86);
   color: #ffffff;
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 800;
   cursor: pointer;
   opacity: 0;
   transform: translateY(4px);
@@ -1086,15 +1362,9 @@
   outline-offset: 2px;
 }
 
-.promotionPageShell,
-.promotionPage {
-  height: 2117px;
-}
-
 .promotionPage {
   display: flex;
   flex-direction: column;
-  page: promotion-poster;
   padding: 46px 42px 36px;
   border-radius: 26px;
   background:
@@ -1103,7 +1373,7 @@
     radial-gradient(circle at 12% 78%, rgba(255, 174, 115, 0.2), rgba(255, 174, 115, 0) 18%),
     linear-gradient(135deg, #fff0e5, #fffaf6 48%, #ffe8d7),
     #fff8f2;
-  font-family: Arial, sans-serif;
+  font-family: var(--font-sans, "IBM Plex Sans", "Noto Sans SC", "Microsoft YaHei", Arial, sans-serif);
 }
 
 .promotionWatermark {
@@ -1187,7 +1457,7 @@
   background-image: linear-gradient(90deg, #f15a24, #ff7a1a);
   color: #ffffff;
   font-size: 24px;
-  font-weight: 950;
+  font-weight: 900;
   letter-spacing: 1.8px;
   line-height: 1;
 }
@@ -1238,7 +1508,7 @@
   background: linear-gradient(135deg, #f15a24, #ff9a52);
   color: #ffffff;
   font-size: 9px;
-  font-weight: 950;
+  font-weight: 900;
   letter-spacing: 0.6px;
   line-height: 1;
 }
@@ -1248,7 +1518,7 @@
   color: #172033;
   font-size: 20px;
   font-style: italic;
-  font-weight: 950;
+  font-weight: 900;
   line-height: 1;
   letter-spacing: -0.4px;
 }
@@ -1284,10 +1554,6 @@
   transform: translate(-50%, -50%) scale(0.85);
 }
 
-.promotionVehicle[data-vehicle-id="promo-icaurv23"] .promoImageLogo {
-  width: 70px;
-}
-
 .promotionDetails {
   display: flex;
   min-width: 0;
@@ -1310,9 +1576,9 @@
   display: block;
   margin-top: 6px;
   color: #334155;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
-  line-height: 1.24;
+  line-height: 1.3;
 }
 
 .promotionPrices {
@@ -1344,8 +1610,8 @@
 
 .promotionPrices > div > span {
   color: #9a3412;
-  font-size: 8px;
-  font-weight: 950;
+  font-size: 9px;
+  font-weight: 900;
   line-height: 1;
   letter-spacing: 0.5px;
 }
@@ -1358,19 +1624,23 @@
   align-self: flex-start;
   margin-top: 5px;
   color: #f15a24;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 900;
-  line-height: 1.05;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .promotionPrices .promotionPromoPrice {
   align-self: flex-start;
   margin-top: 5px;
   color: #ffffff;
-  font-size: 25px;
-  font-weight: 950;
-  line-height: 1;
+  font-size: 21px;
+  font-weight: 900;
+  line-height: 1.1;
   letter-spacing: -0.3px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .promotionFooter {
@@ -1391,9 +1661,9 @@
   margin: 0;
   padding-left: 13px;
   color: #475569;
-  font-size: 8px;
+  font-size: 9.5px;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .promotionContact {
@@ -1409,13 +1679,13 @@
 .promotionContactLabel {
   color: #f15a24;
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 900;
 }
 
 .promotionContactValue {
   color: #172033;
   font-size: 14px;
-  font-weight: 950;
+  font-weight: 900;
 }
 
 .promotionLocations {
@@ -1435,7 +1705,7 @@
   margin-top: 7px;
   color: #172033;
   font-size: 15px;
-  font-weight: 950;
+  font-weight: 900;
 }
 
 .promotionBottomBar {
@@ -1448,11 +1718,11 @@
   background: linear-gradient(90deg, #f15a24, #ff7a1a 72%, #ffae73);
 }
 
-.exporting .replaceButton {
-  display: none;
-}
-
-.exporting .dragHint {
+.exporting .replaceButton,
+.exporting .dragHint,
+.exporting .slotQuickActions,
+.exporting .emptyUploadSlot,
+.exporting .liAutoSubSlotsEmpty {
   display: none;
 }
 
@@ -1537,7 +1807,7 @@
 .liAutoTitle {
   display: block;
   color: #FFFFFF;
-  font-family: 'Manrope', 'Noto Sans SC', sans-serif;
+  font-family: var(--font-display, "Archivo", "Noto Sans SC", sans-serif);
   font-size: 30px;
   font-weight: 800;
   line-height: 1.18;
@@ -1568,9 +1838,9 @@
 }
 
 .liAutoHeroSlot {
-  height: 250px;
+  height: 208px;
   border: 1px solid #d5ddd9;
-  background: #f8fafc;
+  background: #ffffff;
   box-shadow: none;
 }
 
@@ -1673,10 +1943,24 @@
   font-weight: 700;
 }
 
+.liAutoFooterBrand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
 .liAutoFooterLogo {
   width: 140px;
   height: auto;
   object-fit: contain;
+}
+
+.liAutoFooterPartner {
+  color: #64748b;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
 }
 
 /* VIP Preview Invitation (A5: 559 × 794 px, solid #002D28 + #CEA472 double hairline + #FFFFFF text) */
@@ -1729,7 +2013,7 @@
   display: block;
   margin-top: 14px;
   color: #FFFFFF;
-  font-family: 'Manrope', 'Noto Sans SC', Georgia, serif;
+  font-family: var(--font-display, "Archivo", "Noto Sans SC", Georgia, serif);
   font-size: 32px;
   font-weight: 800;
   line-height: 1.22;
@@ -1855,8 +2139,8 @@
     margin: 0;
   }
 
-  @page promotion-poster {
-    size: 210mm 560mm;
+  @page vip-invitation {
+    size: A5 portrait;
     margin: 0;
   }
 
@@ -1867,11 +2151,17 @@
   }
 
   .appBar,
-  .steps,
   .settingsPanel,
   .previewHeader,
-  .savePrompt {
-    display: none;
+  .savePrompt,
+  .exportWarningBanner,
+  .exportErrorBanner,
+  .replaceButton,
+  .dragHint,
+  .slotQuickActions,
+  .emptyUploadSlot,
+  .liAutoSubSlotsEmpty {
+    display: none !important;
   }
 
   .workspace {
@@ -1891,32 +2181,81 @@
     display: block;
     padding: 0;
     overflow: visible;
+    background: #ffffff;
   }
 
-  .pageShell {
-    width: 210mm;
-    height: 297mm;
+  .pageShell,
+  .canvasScaleWrap {
+    width: auto !important;
+    height: auto !important;
+    transform: none !important;
+  }
+
+  .a4Page,
+  .liAutoHeader,
+  .liAutoPriceCard,
+  .promotionPage,
+  .promotionHeading,
+  .promotionPrices > div:last-child,
+  .vipPage,
+  .topAccent,
+  .bottomAccent {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 
   .a4Page {
     width: 210mm;
     height: 297mm;
-    transform: none;
-    zoom: 1;
     padding: 11.6mm 11.1mm 10mm;
     box-shadow: none;
     break-inside: avoid;
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
   }
 
-  .promotionPageShell,
+  .a4Page.liAutoPage {
+    padding: 0;
+  }
+
+  .vipPage {
+    page: vip-invitation;
+    width: 148mm;
+    height: 210mm;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
   .promotionPage {
-    height: 560mm;
+    page: auto;
+    width: 210mm;
+    height: auto !important;
+    min-height: 297mm;
+    overflow: visible !important;
+    padding: 10mm 10mm 12mm;
+    border-radius: 0;
+    box-shadow: none;
   }
 
-  .replaceButton {
-    display: none;
+  .promotionVehicleList {
+    display: flex !important;
+    flex-direction: column;
+    gap: 4mm;
+  }
+
+  .promotionVehicle {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    min-height: 52mm;
+  }
+
+  .promotionFooter {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-top: 6mm;
+  }
+
+  .promotionBottomBar {
+    position: static;
+    margin-top: 4mm;
   }
 
   .editableText {
@@ -1931,7 +2270,7 @@
 
 @media (max-width: 1220px) {
   .page {
-    padding: 18px 12px 32px;
+    padding: 16px 12px 32px;
     overflow-x: hidden;
   }
 
@@ -1941,7 +2280,7 @@
   }
 
   .appBarCopy {
-    flex: 1 1 600px;
+    flex: 1 1 560px;
   }
 
   .workspace {
@@ -1980,71 +2319,37 @@
     flex: 1 1 0;
   }
 
+  .exportWarningBanner,
+  .exportErrorBanner {
+    flex-wrap: wrap;
+    width: 100%;
+    margin: -2px 0 18px;
+  }
+
+  .exportWarningActions {
+    width: 100%;
+  }
+
+  .exportWarningActions button {
+    flex: 1 1 0;
+  }
+
   .controlGroup select {
     width: 100%;
   }
 
   .previewRail {
-    --preview-zoom: 1;
-    --control-zoom: 1;
-    justify-content: center;
-    overflow: hidden;
-    padding: 18px;
+    padding: 16px 12px;
   }
 
-  .pageShell {
-    display: inline-block;
-    width: fit-content;
-    max-width: none;
-    height: fit-content;
-  }
-
-  .promotionPageShell {
-    height: fit-content;
-  }
-
-  .a4Page {
-    transform: none;
-    zoom: var(--preview-zoom);
-  }
-
-  .exportingShell {
-    width: 794px;
-    height: 1123px;
-  }
-
-  .exportingShell.vipPageShell {
-    width: 559px;
-    height: 794px;
-  }
-
-  .exportingShell.promotionPageShell {
-    height: 2117px;
-  }
-
-  .exportingShell .a4Page,
-  .exportingShell .vipPage {
-    transform: none;
-    zoom: 1;
-  }
-
-  .vipPage {
-    transform: none;
-    zoom: var(--preview-zoom);
-  }
-
-  .replaceButton {
-    min-height: 40px;
-    padding: 0 10px;
-    font-size: 11px;
+  .replaceButton,
+  .slotQuickActions {
     opacity: 1;
     transform: none;
-    zoom: var(--control-zoom);
   }
 
   .dragHint {
-    opacity: 1;
-    transform: none;
+    display: none;
   }
 }
 
@@ -2052,61 +2357,35 @@
   .appBar {
     align-items: stretch;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
   }
 
   .appBarCopy {
     align-items: flex-start;
     flex: none;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
   }
 
   .backLink {
     width: 100%;
-    padding: 0 0 11px;
+    padding: 0 0 10px;
     border-right: 0;
     border-bottom: 1px solid #e4e8ee;
   }
 
   .appBarActions {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
   }
 
   .secondaryActionButton,
   .downloadButton {
     width: 100%;
-    min-height: 44px;
-  }
-
-  .steps {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: start;
-    padding: 0;
-  }
-
-  .steps li {
-    position: relative;
-    align-items: center;
-    flex-direction: column;
-    gap: 6px;
-    text-align: center;
-  }
-
-  .steps li:not(:last-child)::after {
-    position: absolute;
-    top: 12px;
-    left: calc(50% + 18px);
-    width: calc(100% - 36px);
-    margin: 0;
-  }
-
-  .steps strong {
-    line-height: 1.25;
-    white-space: normal;
+    min-height: 42px;
+    padding: 0 10px;
+    font-size: 12px;
   }
 
   .settingsFields {
@@ -2121,12 +2400,12 @@
     align-items: flex-start;
     flex-direction: column;
     gap: 12px;
-    padding: 16px;
+    padding: 14px;
   }
 
   .previewMeta {
     width: 100%;
-    flex-wrap: wrap;
+    justify-content: flex-start;
   }
 
   .editingBadge {
@@ -2134,95 +2413,7 @@
   }
 
   .previewRail {
-    padding: 12px;
-  }
-
-  .replaceButton {
-    width: 40px;
-    padding: 0;
-    border-radius: 50%;
-    font-size: 0;
-  }
-
-  .replaceButton::after {
-    font-size: 20px;
-    font-weight: 750;
-    line-height: 1;
-    content: "+";
-  }
-
-  .dragHint {
-    display: none;
-  }
-}
-
-@media (max-width: 340px) {
-  .previewRail {
-    --preview-zoom: 0.34;
-    --control-zoom: 2.94;
-  }
-}
-
-@media (min-width: 341px) and (max-width: 380px) {
-  .previewRail {
-    --preview-zoom: 0.36;
-    --control-zoom: 2.78;
-  }
-}
-
-@media (min-width: 381px) and (max-width: 430px) {
-  .previewRail {
-    --preview-zoom: 0.42;
-    --control-zoom: 2.38;
-  }
-}
-
-@media (min-width: 431px) and (max-width: 520px) {
-  .previewRail {
-    --preview-zoom: 0.48;
-    --control-zoom: 2.08;
-  }
-}
-
-@media (min-width: 521px) and (max-width: 600px) {
-  .previewRail {
-    --preview-zoom: 0.59;
-    --control-zoom: 1.69;
-  }
-}
-
-@media (min-width: 601px) and (max-width: 650px) {
-  .previewRail {
-    --preview-zoom: 0.69;
-    --control-zoom: 1.45;
-  }
-}
-
-@media (min-width: 651px) and (max-width: 700px) {
-  .previewRail {
-    --preview-zoom: 0.74;
-    --control-zoom: 1.35;
-  }
-}
-
-@media (min-width: 701px) and (max-width: 740px) {
-  .previewRail {
-    --preview-zoom: 0.8;
-    --control-zoom: 1.25;
-  }
-}
-
-@media (min-width: 741px) and (max-width: 800px) {
-  .previewRail {
-    --preview-zoom: 0.85;
-    --control-zoom: 1.18;
-  }
-}
-
-@media (min-width: 801px) and (max-width: 870px) {
-  .previewRail {
-    --preview-zoom: 0.93;
-    --control-zoom: 1.08;
+    padding: 12px 10px;
   }
 }
 
@@ -2235,6 +2426,7 @@
   .imageSlot,
   .dragHint,
   .replaceButton,
+  .slotQuickActions,
   .editableText {
     transition: none;
   }
