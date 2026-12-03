@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  brochureImageCaptions,
   brochureVehicles,
   defaultBrochureVehicleId,
   liAutoBrochureDefaults,
@@ -19,7 +20,13 @@ import styles from "./ChineseDealerBrochure.module.css";
 
 const DRAFT_STORAGE_KEY = "carloha_brochure_studio_draft_v1";
 const MAX_UNDO_STEPS = 20;
+const ENABLE_LI_AUTO_BROCHURE = false;
 const ENABLE_VIP_INVITATION = false;
+function normalizeVisualTheme(value) {
+  if (value === "showroom" || value === "warmRetail") return "showroom";
+  if (value === "minimal" || value === "appleBento") return "minimal";
+  return null;
+}
 
 const specRows = [
   { key: "dimensions", label: { CN: "车身尺寸", EN: "Size" }, marker: "MM" },
@@ -51,7 +58,7 @@ const studioCopy = {
     backToHub: "返回资料中心",
     productLabel: "Carloha Marketing Hub",
     studioTitle: "经销商宣传单工坊",
-    studioSubtitle: "在线编辑奇瑞单车宣传单、月度促销清单与理想旗舰报价单，支持一键复制图片、矢量打印或导出 PDF。",
+    studioSubtitle: "在线编辑奇瑞单车宣传单与月度促销清单，支持一键复制图片、矢量打印或导出 PDF。",
     copyImage: "复制图片",
     copyingImage: "正在复制...",
     copiedImage: "已复制到剪贴板",
@@ -89,6 +96,20 @@ const studioCopy = {
     venuePresetLabel: "活动场地预设",
     languageLabel: "画布与界面语言",
     languageAria: "宣传单语言",
+    themeLabel: "视觉风格",
+    themeAria: "宣传单视觉风格",
+    themeMinimal: "现代极简",
+    themeShowroom: "展厅经典",
+    officialPriceLabel: "官方指导售价",
+    retailPriceLabel: "参考售价 · PRICE",
+    galleryHeading: "外观与座舱实拍细节",
+    warrantyCards: [
+      { num: "6年", text: "20万公里整车质保" },
+      { num: "6年", text: "或 24 次免费保养" },
+      { num: "7天", text: "官方维修时效承诺" },
+    ],
+    defaultFooterBrand: "Carloha Nigeria 官方授权展厅 · carloha.com.ng",
+    promoTrustBadge: "6年质保 · 6年免费保养",
     editTitle: "编辑与草稿",
     editDesc: "所有内容在右侧画布实时修改，并自动保存到本地。",
     activeCanvas: "当前画布",
@@ -152,7 +173,7 @@ const studioCopy = {
     backToHub: "Back to Marketing Hub",
     productLabel: "Carloha Marketing Hub",
     studioTitle: "Dealer Brochure Studio",
-    studioSubtitle: "Customize Chery brochures, monthly promo lists & Li Auto flagship sheets — copy image, print, or export PDF/PNG.",
+    studioSubtitle: "Customize Chery single-vehicle brochures & monthly promo lists — copy image, print, or export PDF/PNG.",
     copyImage: "Copy Image",
     copyingImage: "Copying...",
     copiedImage: "Copied to clipboard",
@@ -190,6 +211,20 @@ const studioCopy = {
     venuePresetLabel: "Venue Preset",
     languageLabel: "Language",
     languageAria: "Brochure language",
+    themeLabel: "Visual Style",
+    themeAria: "Brochure visual style",
+    themeMinimal: "Minimalist",
+    themeShowroom: "Showroom",
+    officialPriceLabel: "OFFICIAL PRICE",
+    retailPriceLabel: "OFFICIAL PRICE",
+    galleryHeading: "Exterior & Cabin Details",
+    warrantyCards: [
+      { num: "6-Yr", text: "200,000 km Warranty" },
+      { num: "6-Yr", text: "Free Service (24x)" },
+      { num: "7-Day", text: "Repair Promise" },
+    ],
+    defaultFooterBrand: "Carloha Nigeria Authorized Showroom · carloha.com.ng",
+    promoTrustBadge: "6-Yr Warranty · Free Service",
     editTitle: "Edit & Draft",
     editDesc: "Edit directly on the preview; changes auto-save locally.",
     activeCanvas: "Active canvas",
@@ -409,6 +444,7 @@ function clonePromotionBrochure(brochure) {
     vehicles: brochure.vehicles.map(vehicle => ({
       ...vehicle,
       enabled: vehicle.enabled !== false,
+      category: vehicle.category ? cloneLocalizedValue(vehicle.category) : undefined,
       name: cloneLocalizedValue(vehicle.name),
       specs: cloneLocalizedValue(vehicle.specs),
       price: cloneLocalizedValue(vehicle.price),
@@ -496,11 +532,12 @@ function mergeLocalized(savedVal, defaultVal) {
   return cloneLocalizedValue(defaultVal);
 }
 
-const VALID_TEMPLATES = new Set(
-  ENABLE_VIP_INVITATION
-    ? ["singleVehicle", "promotionList", "liAutoBrochure", "vipInvitation"]
-    : ["singleVehicle", "promotionList", "liAutoBrochure"]
-);
+const VALID_TEMPLATES = new Set([
+  "singleVehicle",
+  "promotionList",
+  ...(ENABLE_LI_AUTO_BROCHURE ? ["liAutoBrochure"] : []),
+  ...(ENABLE_VIP_INVITATION ? ["vipInvitation"] : []),
+]);
 
 function mergeSavedDraft(raw) {
   if (!raw || typeof raw !== "object") return null;
@@ -663,6 +700,7 @@ function mergeSavedDraft(raw) {
 
   return {
     templateId: VALID_TEMPLATES.has(raw.templateId) ? raw.templateId : "singleVehicle",
+    visualTheme: normalizeVisualTheme(raw.visualTheme) || "minimal",
     selectedVehicleId: raw.selectedVehicleId && mergedVehicles[raw.selectedVehicleId]
       ? raw.selectedVehicleId
       : defaultBrochureVehicleId,
@@ -679,11 +717,20 @@ function mergeSavedDraft(raw) {
 }
 
 function getPromoCanvasHeightPx(vehicleCount) {
-  return Math.max(520, Math.round(330 + vehicleCount * 204));
+  const rows = Math.max(1, Math.ceil(Math.max(1, vehicleCount) / 2));
+  return Math.max(660, Math.round(256 + rows * 310));
 }
 
 function getPromoPdfHeightMm(vehicleCount, heightPx) {
   return Math.round(210 * (heightPx / 794));
+}
+
+function getLocalizedImageCaption(label, language) {
+  const entry = brochureImageCaptions[label];
+  if (entry) {
+    return entry[language] ?? entry.EN ?? label;
+  }
+  return label || "";
 }
 
 function EditableText({ value, className, onChange, multiline = false, ariaLabel = "Editable brochure text" }) {
@@ -954,11 +1001,15 @@ function PromotionTemplate({
   brochure,
   visibleVehicles,
   promoHeightPx,
+  visualTheme,
   language,
   ui,
   onUpdate,
   onReplaceImage,
 }) {
+  const isWarm = visualTheme === "showroom";
+  const rowCount = Math.max(1, Math.ceil(Math.max(1, visibleVehicles.length) / 2));
+
   function updateField(key, value) {
     onUpdate(current => ({ ...current, [key]: setLocalizedValue(current[key], language, value) }));
   }
@@ -983,87 +1034,110 @@ function PromotionTemplate({
 
   return (
     <article
-      className={`${styles.a4Page} ${styles.promotionPage}`}
+      className={`${styles.a4Page} ${styles.promotionPage} ${isWarm ? styles.promoThemeWarm : styles.promoThemeApple}`}
       style={{ height: `${promoHeightPx}px` }}
     >
-      <div className={styles.promotionWatermark} />
-      <div className={styles.promotionTopRibbon} />
-      <div className={styles.promotionSideGlow} />
-      <header className={styles.promotionHeader}>
-        <img className={styles.promotionLogo} src={brochure.logo} alt="Carloha logo" />
-        <EditableText
-          value={getLocalizedValue(brochure.subheading, language)}
-          ariaLabel={ui.ariaPromoSubheading}
-          className={styles.promotionSubheading}
-          onChange={value => updateField("subheading", value)}
-        />
-        <EditableText
-          value={getLocalizedValue(brochure.heading, language)}
-          ariaLabel={ui.ariaPromoHeading}
-          className={styles.promotionHeading}
-          onChange={value => updateField("heading", value)}
-        />
+      <header className={`${styles.promotionHeader} ${isWarm ? styles.promoMastheadWarm : styles.promoMastheadApple}`}>
+        <div className={styles.promoTopLogos}>
+          <img className={styles.promotionLogo} src={brochure.logo} alt="Carloha logo" />
+          <img
+            className={styles.promotionCheryLogo}
+            src="/brochure-assets/chery-logo-black.png"
+            alt="Chery logo"
+          />
+        </div>
+        <div className={styles.promoHeaderMain}>
+          <div className={styles.promoTitleGroup}>
+            <EditableText
+              value={getLocalizedValue(brochure.heading, language)}
+              ariaLabel={ui.ariaPromoHeading}
+              className={styles.promotionHeading}
+              onChange={value => updateField("heading", value)}
+            />
+            <EditableText
+              value={getLocalizedValue(brochure.subheading, language)}
+              ariaLabel={ui.ariaPromoSubheading}
+              className={styles.promotionSubheading}
+              onChange={value => updateField("subheading", value)}
+            />
+          </div>
+          {isWarm ? (
+            <div className={styles.promoTrustPill}>{ui.promoTrustBadge}</div>
+          ) : null}
+        </div>
       </header>
 
       <section
         className={styles.promotionVehicleList}
-        style={{ gridTemplateRows: `repeat(${Math.max(1, visibleVehicles.length)}, minmax(0, 1fr))` }}
+        style={{ gridTemplateRows: `repeat(${rowCount}, minmax(0, 1fr))` }}
       >
         {visibleVehicles.map((vehicle, index) => (
-          <article className={styles.promotionVehicle} data-vehicle-id={vehicle.id} key={vehicle.id}>
-            <div className={styles.promotionVisual}>
-              <span className={styles.promotionVehicleNumber}>{String(index + 1).padStart(2, "0")}</span>
-              <EditableText
-                value={getLocalizedValue(vehicle.name, language)}
-                ariaLabel={`${vehicle.image.label} ${ui.ariaPromoModelName}`}
-                className={styles.promotionVehicleName}
-                onChange={value => updateVehicle(vehicle.id, "name", value)}
-              />
-              <ImageSlot
-                image={vehicle.image}
-                overlayLogo={vehicle.brandLogo}
-                className={styles.promotionVehicleImage}
-                onReplace={onReplaceImage}
-                draggable={false}
-                fit="contain"
-                ui={ui}
-              />
+          <article
+            className={`${styles.promotionVehicle} ${isWarm ? styles.promoCardWarm : styles.promoCardApple}`}
+            data-vehicle-id={vehicle.id}
+            key={vehicle.id}
+          >
+            <div className={styles.promoCardHead}>
+              <div className={styles.promoCardTitleRow}>
+                {isWarm ? (
+                  <span className={styles.promotionVehicleNumber}>{String(index + 1).padStart(2, "0")}</span>
+                ) : null}
+                <EditableText
+                  value={getLocalizedValue(vehicle.name, language)}
+                  ariaLabel={`${vehicle.image.label} ${ui.ariaPromoModelName}`}
+                  className={styles.promotionVehicleName}
+                  onChange={value => updateVehicle(vehicle.id, "name", value)}
+                />
+              </div>
+              {!isWarm && vehicle.category ? (
+                <span className={styles.promoCategoryTag}>
+                  {getLocalizedValue(vehicle.category, language)}
+                </span>
+              ) : null}
             </div>
-            <div className={styles.promotionDetails}>
-              <strong className={styles.promotionSpecsTitle}>{promotionLabels.specsTitle[language]}</strong>
-              <EditableText
-                value={getLocalizedValue(vehicle.specs, language)}
-                ariaLabel={`${vehicle.image.label} ${ui.ariaPromoSpec}`}
-                className={styles.promotionSpecs}
-                multiline
-                onChange={value => updateVehicle(vehicle.id, "specs", value)}
-              />
-              <div className={styles.promotionPrices}>
-                <div>
-                  <span>{promotionLabels.price[language]}</span>
-                  <EditableText
-                    value={getLocalizedValue(vehicle.price, language)}
-                    ariaLabel={`${vehicle.image.label} ${ui.ariaPromoPrice}`}
-                    className={styles.promotionPrice}
-                    onChange={value => updateVehicle(vehicle.id, "price", value)}
-                  />
-                </div>
-                <div>
-                  <span>{promotionLabels.promoPrice[language]}</span>
-                  <EditableText
-                    value={getLocalizedValue(vehicle.promoPrice, language)}
-                    ariaLabel={`${vehicle.image.label} ${ui.ariaPromoPromoPrice}`}
-                    className={styles.promotionPromoPrice}
-                    onChange={value => updateVehicle(vehicle.id, "promoPrice", value)}
-                  />
-                </div>
+
+            <ImageSlot
+              image={vehicle.image}
+              className={styles.promotionVehicleImage}
+              onReplace={onReplaceImage}
+              draggable={false}
+              fit="contain"
+              ui={ui}
+            />
+
+            <EditableText
+              value={getLocalizedValue(vehicle.specs, language)}
+              ariaLabel={`${vehicle.image.label} ${ui.ariaPromoSpec}`}
+              className={styles.promotionSpecs}
+              multiline
+              onChange={value => updateVehicle(vehicle.id, "specs", value)}
+            />
+
+            <div className={styles.promotionPrices}>
+              <div className={styles.promoPriceOriginal}>
+                <span>{promotionLabels.price[language]}</span>
+                <EditableText
+                  value={getLocalizedValue(vehicle.price, language)}
+                  ariaLabel={`${vehicle.image.label} ${ui.ariaPromoPrice}`}
+                  className={styles.promotionPrice}
+                  onChange={value => updateVehicle(vehicle.id, "price", value)}
+                />
+              </div>
+              <div className={isWarm ? styles.promoPriceWarmRight : styles.promoPricePill}>
+                <span>{promotionLabels.promoPrice[language]}</span>
+                <EditableText
+                  value={getLocalizedValue(vehicle.promoPrice, language)}
+                  ariaLabel={`${vehicle.image.label} ${ui.ariaPromoPromoPrice}`}
+                  className={styles.promotionPromoPrice}
+                  onChange={value => updateVehicle(vehicle.id, "promoPrice", value)}
+                />
               </div>
             </div>
           </article>
         ))}
       </section>
 
-      <footer className={styles.promotionFooter}>
+      <footer className={`${styles.promotionFooter} ${isWarm ? styles.promoFooterWarm : styles.promoFooterApple}`}>
         <div>
           <ul className={styles.promotionNotes}>
             {brochure.footerNotes.map((note, index) => (
@@ -1106,7 +1180,6 @@ function PromotionTemplate({
           />
         </div>
       </footer>
-      <div className={styles.promotionBottomBar} />
     </article>
   );
 }
@@ -1340,6 +1413,7 @@ function VipInvitationTemplate({ invitation, language, ui, onUpdateField }) {
 
 export default function ChineseDealerBrochure() {
   const [templateId, setTemplateId] = useState("singleVehicle");
+  const [visualTheme, setVisualTheme] = useState("minimal");
   const [selectedVehicleId, setSelectedVehicleId] = useState(defaultBrochureVehicleId);
   const [selectedLiAutoModelId, setSelectedLiAutoModelId] = useState("liL6Max");
   const [brochureLanguage, setBrochureLanguage] = useState("CN");
@@ -1372,6 +1446,8 @@ export default function ChineseDealerBrochure() {
   const currentLiAutoVehicle = liAutoStateById[selectedLiAutoModelId];
   const currentCopy = currentVehicle.copy[brochureLanguage];
   const visibleSpecRows = specRows.filter(row => currentCopy.specs[row.key]);
+  const priceSpecRow = visibleSpecRows.find(row => row.key === "price") || specRows.find(row => row.key === "price");
+  const nonPriceSpecRows = visibleSpecRows.filter(row => row.key !== "price");
   const visibleImages = currentVehicle.images.slice(0, 7);
   const heroImage = visibleImages[0];
   const gridImages = visibleImages.slice(1);
@@ -1422,6 +1498,7 @@ export default function ChineseDealerBrochure() {
         const parsed = mergeSavedDraft(JSON.parse(raw));
         if (parsed) {
           setTemplateId(parsed.templateId);
+          setVisualTheme(parsed.visualTheme);
           setSelectedVehicleId(parsed.selectedVehicleId);
           setSelectedLiAutoModelId(parsed.selectedLiAutoModelId);
           setBrochureLanguage(parsed.brochureLanguage);
@@ -1441,8 +1518,13 @@ export default function ChineseDealerBrochure() {
       const params = new URLSearchParams(window.location.search);
       const paramTemplate = params.get("template");
       const paramModel = params.get("model");
+      const paramTheme = params.get("theme");
       if (paramTemplate && VALID_TEMPLATES.has(paramTemplate)) {
         setTemplateId(paramTemplate);
+      }
+      const normalizedTheme = normalizeVisualTheme(paramTheme);
+      if (normalizedTheme) {
+        setVisualTheme(normalizedTheme);
       }
       if (paramModel && liAutoBrochureDefaults[paramModel]) {
         setSelectedLiAutoModelId(paramModel);
@@ -1490,6 +1572,7 @@ export default function ChineseDealerBrochure() {
     try {
       const payload = {
         templateId,
+        visualTheme,
         selectedVehicleId,
         selectedLiAutoModelId,
         brochureLanguage,
@@ -1506,6 +1589,7 @@ export default function ChineseDealerBrochure() {
     }
   }, [
     templateId,
+    visualTheme,
     selectedVehicleId,
     selectedLiAutoModelId,
     brochureLanguage,
@@ -1814,7 +1898,7 @@ export default function ChineseDealerBrochure() {
 
     const { default: html2canvas } = await import("html2canvas");
     return html2canvas(brochureRef.current, {
-      backgroundColor: isVipInvitation ? "#002D28" : "#ffffff",
+      backgroundColor: isVipInvitation ? "#002D28" : visualTheme === "showroom" ? "#FAF7F3" : "#FFFFFF",
       scale: safeScale,
       useCORS: true,
       allowTaint: true,
@@ -1893,6 +1977,7 @@ export default function ChineseDealerBrochure() {
 
       trackBrochureExport({
         templateId,
+        theme: visualTheme,
         vehicle: activeModelName,
         format: "pdf",
         language: brochureLanguage,
@@ -1936,6 +2021,7 @@ export default function ChineseDealerBrochure() {
 
       trackBrochureExport({
         templateId,
+        theme: visualTheme,
         vehicle: activeModelName,
         format: "png",
         language: brochureLanguage,
@@ -1985,6 +2071,7 @@ export default function ChineseDealerBrochure() {
       setCopySuccess(true);
       trackBrochureExport({
         templateId,
+        theme: visualTheme,
         vehicle: activeModelName,
         format: "copy",
         language: brochureLanguage,
@@ -2007,6 +2094,7 @@ export default function ChineseDealerBrochure() {
     setPendingPlaceholderWarning(null);
     trackBrochureExport({
       templateId,
+      theme: visualTheme,
       vehicle: activeModelName,
       format: "print",
       language: brochureLanguage,
@@ -2167,7 +2255,9 @@ export default function ChineseDealerBrochure() {
                 >
                   <option value="singleVehicle">{ui.templateSingle}</option>
                   <option value="promotionList">{ui.templatePromo}</option>
-                  <option value="liAutoBrochure">{ui.templateLiAuto}</option>
+                  {ENABLE_LI_AUTO_BROCHURE ? (
+                    <option value="liAutoBrochure">{ui.templateLiAuto}</option>
+                  ) : null}
                   {ENABLE_VIP_INVITATION ? (
                     <option value="vipInvitation">{ui.templateVip}</option>
                   ) : null}
@@ -2240,6 +2330,30 @@ export default function ChineseDealerBrochure() {
                   </button>
                 </div>
               </div>
+
+              {(isSingleVehicle || isPromotionList) ? (
+                <div className={styles.languageField}>
+                  <span className={styles.controlLabel}>{ui.themeLabel}</span>
+                  <div className={styles.languageToggle} aria-label={ui.themeAria}>
+                    <button
+                      className={visualTheme === "minimal" ? styles.activeLanguage : ""}
+                      type="button"
+                      onClick={() => setVisualTheme("minimal")}
+                      aria-pressed={visualTheme === "minimal"}
+                    >
+                      {ui.themeMinimal}
+                    </button>
+                    <button
+                      className={visualTheme === "showroom" ? styles.activeLanguage : ""}
+                      type="button"
+                      onClick={() => setVisualTheme("showroom")}
+                      aria-pressed={visualTheme === "showroom"}
+                    >
+                      {ui.themeShowroom}
+                    </button>
+                  </div>
+                </div>
+              ) : null}
 
               {isSingleVehicle ? (
                 <label className={styles.contactToggleRow}>
@@ -2409,6 +2523,7 @@ export default function ChineseDealerBrochure() {
                     brochure={promotionBrochure}
                     visibleVehicles={visiblePromoVehicles}
                     promoHeightPx={promoHeightPx}
+                    visualTheme={visualTheme}
                     language={brochureLanguage}
                     ui={ui}
                     onUpdate={updatePromotion}
@@ -2430,64 +2545,52 @@ export default function ChineseDealerBrochure() {
                     ui={ui}
                     onUpdateField={updateVipField}
                   />
-                ) : (
+                ) : visualTheme === "showroom" ? (
                   <article
-                    className={`${styles.a4Page} ${brochureLanguage === "EN" ? styles.englishBrochure : ""} ${singleVehicleContact.enabled ? styles.withContactBar : ""}`}
+                    className={`${styles.a4Page} ${styles.singleThemeWarm} ${brochureLanguage === "EN" ? styles.englishBrochure : ""}`}
                   >
-                    <div className={styles.topAccent} />
-                    <div className={styles.bottomAccent} />
-
-                    <header className={styles.header}>
-                      <EditableText
-                        value={currentCopy.title}
-                        ariaLabel={ui.ariaBrochureTitle}
-                        className={`${styles.title} ${selectedVehicleId !== "tiggo9" ? styles.compactTitle : ""} ${selectedVehicleId === "tiggo9_2wd" ? styles.shortTitle : ""}`}
-                        multiline
-                        onChange={updateTitle}
-                      />
-                      <img className={styles.logo} src={currentVehicle.logo} alt="Chery Carloha logo" />
+                    <header className={styles.warmHeader}>
+                      <div className={styles.warmBrandBar}>
+                        <div className={styles.warmBrandLeft}>
+                          <img className={styles.warmWhiteCarloha} src={currentVehicle.logo} alt="Carloha logo" />
+                          <span className={styles.warmBrandPipe} />
+                          <img
+                            className={styles.warmWhiteChery}
+                            src="/brochure-assets/chery-logo-black.png"
+                            alt="Chery logo"
+                          />
+                        </div>
+                        <span className={styles.warmOfficialPill}>CARLOHA NIGERIA · OFFICIAL SPEC</span>
+                      </div>
+                      <div className={styles.warmHeaderMain}>
+                        <EditableText
+                          value={currentCopy.title}
+                          ariaLabel={ui.ariaBrochureTitle}
+                          className={styles.warmTitle}
+                          multiline
+                          onChange={updateTitle}
+                        />
+                        {priceSpecRow ? (
+                          <div className={styles.warmPriceBox}>
+                            <span className={styles.warmPriceBoxLabel}>{ui.retailPriceLabel}</span>
+                            <EditableText
+                              value={currentCopy.specs[priceSpecRow.key]}
+                              ariaLabel={`${priceSpecRow.label[brochureLanguage]} ${ui.ariaValueSuffix}`}
+                              className={styles.warmPriceValue}
+                              multiline
+                              onChange={value => updateSpec(priceSpecRow.key, value)}
+                            />
+                          </div>
+                        ) : null}
+                      </div>
                     </header>
 
-                    {showWarrantyTagline ? (
-                      <div className={styles.warrantyTagline}>
-                        {brochureLanguage === "CN" ? (
-                          <><span className={styles.warrantyHighlight}>6</span>年质保  ·  <span className={styles.warrantyHighlight}>6</span>年免费保养  ·  <span className={styles.warrantyHighlight}>7</span>天维修承诺</>
-                        ) : (
-                          <><span className={styles.warrantyHighlight}>6</span>-year warranty  ·  <span className={styles.warrantyHighlight}>6</span>-year free service  ·  <span className={styles.warrantyHighlight}>7</span>-day repair promise</>
-                        )}
-                      </div>
-                    ) : null}
-
-                    <section className={styles.heroRow}>
-                      <div className={styles.specCard}>
-                        {visibleSpecRows.map(row => (
-                          <div className={styles.specRow} key={row.key}>
-                            <span className={styles.specMarker}>{getSpecMarker(row, currentCopy.specs)}</span>
-                            <div className={styles.specCopy}>
-                              <span className={styles.specLabel}>{row.label[brochureLanguage]}{brochureLanguage === "CN" ? "：" : ": "}</span>
-                              <EditableText
-                                value={currentCopy.specs[row.key]}
-                                ariaLabel={`${row.label[brochureLanguage]} ${ui.ariaValueSuffix}`}
-                                className={
-                                  row.key === "price"
-                                    ? styles.strongValue
-                                    : row.key === "warranty" || row.key === "maintenance"
-                                      ? styles.specEmphasis
-                                      : styles.specValue
-                                }
-                                multiline={row.key !== "dimensions" && row.key !== "tireSize"}
-                                onChange={value => updateSpec(row.key, value)}
-                              />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-
+                    <div className={styles.warmHeroWrap}>
                       <ImageSlot
                         image={heroImage}
                         fit={heroImage.fit ?? "cover"}
                         imageShiftY={heroImage.shiftY ?? 0}
-                        className={styles.heroImage}
+                        className={styles.warmHeroSlot}
                         dragIndex={0}
                         dropIndex={0}
                         totalCount={visibleImages.length}
@@ -2501,58 +2604,244 @@ export default function ChineseDealerBrochure() {
                         onReplace={replaceImage}
                         ui={ui}
                       />
+                    </div>
+
+                    <section className={styles.warmSpecStrip}>
+                      {nonPriceSpecRows.map(row => (
+                        <div className={styles.warmSpecChip} key={row.key}>
+                          <span className={styles.warmSpecLabel}>{row.label[brochureLanguage]}</span>
+                          <EditableText
+                            value={currentCopy.specs[row.key]}
+                            ariaLabel={`${row.label[brochureLanguage]} ${ui.ariaValueSuffix}`}
+                            className={styles.warmSpecValue}
+                            multiline={row.key !== "dimensions" && row.key !== "tireSize"}
+                            onChange={value => updateSpec(row.key, value)}
+                          />
+                        </div>
+                      ))}
                     </section>
 
-                    <section className={styles.imageGrid}>
+                    {showWarrantyTagline ? (
+                      <div className={styles.warmPromiseBar}>
+                        {ui.warrantyCards.map((item, idx) => (
+                          <span key={idx} className={styles.warmPromiseItem}>
+                            <strong>{item.num}</strong>
+                            <span>{item.text}</span>
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+
+                    <section className={styles.warmGallery}>
                       {gridImages.map((image, index) => {
                         const imageIndex = index + 1;
                         return (
-                          <ImageSlot
-                            key={image.id}
-                            image={image}
-                            fit={image.fit ?? "cover"}
-                            imageShiftY={image.shiftY ?? 0}
-                            dragIndex={imageIndex}
-                            dropIndex={imageIndex}
-                            totalCount={visibleImages.length}
-                            isDragging={draggedImageIndex === imageIndex}
-                            isDropTarget={dropTargetIndex === imageIndex && draggedImageIndex !== null}
-                            onDragStart={handleImageDragStart}
-                            onDragOver={handleImageDragOver}
-                            onDrop={handleImageDrop}
-                            onDragEnd={handleImageDragEnd}
-                            onMoveImage={moveImage}
-                            onReplace={replaceImage}
-                            ui={ui}
-                          />
+                          <div className={styles.warmGalleryCell} key={image.id}>
+                            <ImageSlot
+                              image={image}
+                              fit={image.fit ?? "cover"}
+                              imageShiftY={image.shiftY ?? 0}
+                              className={styles.warmGallerySlot}
+                              dragIndex={imageIndex}
+                              dropIndex={imageIndex}
+                              totalCount={visibleImages.length}
+                              isDragging={draggedImageIndex === imageIndex}
+                              isDropTarget={dropTargetIndex === imageIndex && draggedImageIndex !== null}
+                              onDragStart={handleImageDragStart}
+                              onDragOver={handleImageDragOver}
+                              onDrop={handleImageDrop}
+                              onDragEnd={handleImageDragEnd}
+                              onMoveImage={moveImage}
+                              onReplace={replaceImage}
+                              ui={ui}
+                            />
+                            <span className={styles.warmCardBadge}>
+                              {getLocalizedImageCaption(image.label, brochureLanguage)}
+                            </span>
+                          </div>
                         );
                       })}
                     </section>
 
-                    {singleVehicleContact.enabled ? (
-                      <footer className={styles.singleContactBar}>
-                        <div className={styles.singleContactMain}>
+                    <footer className={styles.warmFooter}>
+                      {singleVehicleContact.enabled ? (
+                        <>
+                          <div className={styles.singleContactMain}>
+                            <EditableText
+                              value={getLocalizedValue(singleVehicleContact.advisorName, brochureLanguage)}
+                              ariaLabel="Advisor name"
+                              className={styles.singleContactName}
+                              onChange={val => updateSingleVehicleContactField("advisorName", val)}
+                            />
+                            <EditableText
+                              value={getLocalizedValue(singleVehicleContact.advisorContact, brochureLanguage)}
+                              ariaLabel="Advisor contact"
+                              className={styles.warmFooterPhone}
+                              onChange={val => updateSingleVehicleContactField("advisorContact", val)}
+                            />
+                          </div>
                           <EditableText
-                            value={getLocalizedValue(singleVehicleContact.advisorName, brochureLanguage)}
-                            ariaLabel="Advisor name"
-                            className={styles.singleContactName}
-                            onChange={val => updateSingleVehicleContactField("advisorName", val)}
+                            value={getLocalizedValue(singleVehicleContact.showroomNote, brochureLanguage)}
+                            ariaLabel="Showroom note"
+                            className={styles.singleContactNote}
+                            onChange={val => updateSingleVehicleContactField("showroomNote", val)}
                           />
-                          <EditableText
-                            value={getLocalizedValue(singleVehicleContact.advisorContact, brochureLanguage)}
-                            ariaLabel="Advisor contact"
-                            className={styles.singleContactValue}
-                            onChange={val => updateSingleVehicleContactField("advisorContact", val)}
-                          />
-                        </div>
-                        <EditableText
-                          value={getLocalizedValue(singleVehicleContact.showroomNote, brochureLanguage)}
-                          ariaLabel="Showroom note"
-                          className={styles.singleContactNote}
-                          onChange={val => updateSingleVehicleContactField("showroomNote", val)}
+                        </>
+                      ) : (
+                        <>
+                          <span className={styles.warmFooterQuiet}>CHERY OFFICIAL DEALER BROCHURE</span>
+                          <span className={styles.singleContactNote}>{ui.defaultFooterBrand}</span>
+                        </>
+                      )}
+                    </footer>
+                  </article>
+                ) : (
+                  <article
+                    className={`${styles.a4Page} ${styles.singleThemeApple} ${brochureLanguage === "EN" ? styles.englishBrochure : ""}`}
+                  >
+                    <header className={styles.appleHeader}>
+                      <EditableText
+                        value={currentCopy.title}
+                        ariaLabel={ui.ariaBrochureTitle}
+                        className={styles.appleTitle}
+                        multiline
+                        onChange={updateTitle}
+                      />
+                      <div className={styles.appleLogos}>
+                        <img
+                          className={styles.appleCheryLogo}
+                          src="/brochure-assets/chery-logo-black.png"
+                          alt="Chery logo"
                         />
-                      </footer>
+                        <span className={styles.appleLogoSep} />
+                        <img className={styles.appleCarlohaLogo} src={currentVehicle.logo} alt="Carloha logo" />
+                      </div>
+                    </header>
+
+                    <section className={styles.appleHeroBento}>
+                      <ImageSlot
+                        image={heroImage}
+                        fit={heroImage.fit ?? "cover"}
+                        imageShiftY={heroImage.shiftY ?? 0}
+                        className={styles.appleHeroSlot}
+                        dragIndex={0}
+                        dropIndex={0}
+                        totalCount={visibleImages.length}
+                        isDragging={draggedImageIndex === 0}
+                        isDropTarget={dropTargetIndex === 0 && draggedImageIndex !== null}
+                        onDragStart={handleImageDragStart}
+                        onDragOver={handleImageDragOver}
+                        onDrop={handleImageDrop}
+                        onDragEnd={handleImageDragEnd}
+                        onMoveImage={moveImage}
+                        onReplace={replaceImage}
+                        ui={ui}
+                      />
+                      <div className={styles.appleHeroRight}>
+                        {priceSpecRow ? (
+                          <div className={styles.applePriceTile}>
+                            <span className={styles.applePriceLabel}>{ui.officialPriceLabel}</span>
+                            <EditableText
+                              value={currentCopy.specs[priceSpecRow.key]}
+                              ariaLabel={`${priceSpecRow.label[brochureLanguage]} ${ui.ariaValueSuffix}`}
+                              className={styles.applePriceValue}
+                              multiline
+                              onChange={value => updateSpec(priceSpecRow.key, value)}
+                            />
+                          </div>
+                        ) : null}
+                        <div className={styles.appleSpecTile}>
+                          {nonPriceSpecRows.map(row => (
+                            <div className={styles.appleSpecItem} key={row.key}>
+                              <span className={styles.appleSpecLabel}>{row.label[brochureLanguage]}</span>
+                              <EditableText
+                                value={currentCopy.specs[row.key]}
+                                ariaLabel={`${row.label[brochureLanguage]} ${ui.ariaValueSuffix}`}
+                                className={styles.appleSpecValue}
+                                multiline={row.key !== "dimensions" && row.key !== "tireSize"}
+                                onChange={value => updateSpec(row.key, value)}
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </section>
+
+                    {showWarrantyTagline ? (
+                      <section className={styles.applePromiseBento}>
+                        {ui.warrantyCards.map((item, idx) => (
+                          <div className={styles.applePromiseCard} key={idx}>
+                            <strong>{item.num}</strong>
+                            <span>{item.text}</span>
+                          </div>
+                        ))}
+                      </section>
                     ) : null}
+
+                    <div className={styles.appleGalleryHeading}>{ui.galleryHeading}</div>
+
+                    <section className={styles.appleGalleryBento}>
+                      {gridImages.map((image, index) => {
+                        const imageIndex = index + 1;
+                        return (
+                          <div className={styles.applePhotoCell} key={image.id}>
+                            <ImageSlot
+                              image={image}
+                              fit={image.fit ?? "cover"}
+                              imageShiftY={image.shiftY ?? 0}
+                              className={styles.applePhotoSlot}
+                              dragIndex={imageIndex}
+                              dropIndex={imageIndex}
+                              totalCount={visibleImages.length}
+                              isDragging={draggedImageIndex === imageIndex}
+                              isDropTarget={dropTargetIndex === imageIndex && draggedImageIndex !== null}
+                              onDragStart={handleImageDragStart}
+                              onDragOver={handleImageDragOver}
+                              onDrop={handleImageDrop}
+                              onDragEnd={handleImageDragEnd}
+                              onMoveImage={moveImage}
+                              onReplace={replaceImage}
+                              ui={ui}
+                            />
+                            <span className={styles.applePhotoCaption}>
+                              {getLocalizedImageCaption(image.label, brochureLanguage)}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </section>
+
+                    <footer className={styles.appleFooter}>
+                      {singleVehicleContact.enabled ? (
+                        <>
+                          <div className={styles.singleContactMain}>
+                            <EditableText
+                              value={getLocalizedValue(singleVehicleContact.advisorName, brochureLanguage)}
+                              ariaLabel="Advisor name"
+                              className={styles.appleFooterName}
+                              onChange={val => updateSingleVehicleContactField("advisorName", val)}
+                            />
+                            <EditableText
+                              value={getLocalizedValue(singleVehicleContact.advisorContact, brochureLanguage)}
+                              ariaLabel="Advisor contact"
+                              className={styles.appleFooterPhone}
+                              onChange={val => updateSingleVehicleContactField("advisorContact", val)}
+                            />
+                          </div>
+                          <EditableText
+                            value={getLocalizedValue(singleVehicleContact.showroomNote, brochureLanguage)}
+                            ariaLabel="Showroom note"
+                            className={styles.appleFooterNote}
+                            onChange={val => updateSingleVehicleContactField("showroomNote", val)}
+                          />
+                        </>
+                      ) : (
+                        <>
+                          <span className={styles.appleFooterNote}>CHERY OFFICIAL DEALER BROCHURE</span>
+                          <span className={styles.appleFooterNote}>{ui.defaultFooterBrand}</span>
+                        </>
+                      )}
+                    </footer>
                   </article>
                 )}
                 </div>

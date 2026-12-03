@@ -19,6 +19,11 @@ test("brochure data excludes iCAUR V23 and pre-fills Li Auto hero photos", () =>
     false
   );
   assert.equal(promotionBrochureDefaults.vehicles.length, 8);
+  assert.ok(
+    promotionBrochureDefaults.vehicles.every(
+      v => Boolean(v.category?.CN?.trim()) && Boolean(v.category?.EN?.trim())
+    )
+  );
   assert.equal(liAutoBrochureDefaults.liL6Max.images[0].src, "/vehicles/li-l6.jpg");
   assert.equal(liAutoBrochureDefaults.liL9Ultra.images[0].src, "/vehicles/li-l9.jpg");
 });
@@ -48,22 +53,22 @@ test("computeSafeExportScale caps iOS A4 edge to <= 4096px", () => {
 test("computeSafeExportScale caps Promotion List long poster on desktop and iOS", () => {
   const desktopScale = computeSafeExportScale({
     width: 794,
-    height: 1962,
+    height: 1496,
     preferredScale: 4,
     isIOS: false,
   });
-  assert.ok(794 * desktopScale * 1962 * desktopScale <= 20_000_000);
-  assert.ok(1962 * desktopScale <= 8192);
+  assert.ok(794 * desktopScale * 1496 * desktopScale <= 20_000_000);
+  assert.ok(1496 * desktopScale <= 8192);
 
   const iosScale = computeSafeExportScale({
     width: 794,
-    height: 1962,
+    height: 1496,
     preferredScale: 4,
     isIOS: true,
   });
-  assert.ok(1962 * iosScale <= 4096);
-  assert.ok(794 * iosScale * 1962 * iosScale <= 14_000_000);
-  assert.ok(iosScale >= 1.5);
+  assert.ok(1496 * iosScale <= 4096);
+  assert.ok(794 * iosScale * 1496 * iosScale <= 14_000_000);
+  assert.ok(iosScale >= 2);
 });
 
 test("computeSafeExportScale preserves VIP A5 preferred scale on desktop and iOS", () => {
