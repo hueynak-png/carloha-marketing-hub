@@ -14,6 +14,8 @@ import {
 import {
   computeSafeExportScale,
   detectUnfilledPlaceholders,
+  isPromoPricePlaceholder,
+  isPromoPromoPricePlaceholder,
 } from "../lib/brochureExportHelpers";
 import styles from "./ChineseDealerBrochure.module.css";
 
@@ -50,6 +52,7 @@ const promotionLabels = {
   specsTitle: { CN: "车辆亮点", EN: "SPECIFICATIONS" },
   price: { CN: "原价", EN: "PRICE" },
   promoPrice: { CN: "促销 / 预订价", EN: "PROMO / PRE ORDER" },
+  singlePrice: { CN: "售价 / 预订价", EN: "PRICE / PRE ORDER" },
 };
 
 const studioCopy = {
@@ -92,6 +95,7 @@ const studioCopy = {
     toastPrintDone: "已打开打印 / 矢量 PDF 面板",
     toastUndoDone: "已撤销上一步修改",
     showContactBarLabel: "显示底部顾问联系方式栏",
+    showOriginalPriceLabel: "显示原价对比列",
     setAsMain: "设为主图",
     movePrev: "前移",
     moveNext: "后移",
@@ -133,7 +137,7 @@ const studioCopy = {
     ],
     defaultFooterLeft: "奇瑞汽车尼日利亚官方授权经销商",
     defaultFooterBrand: "Carloha Nigeria 官方授权展厅 · carloha.com.ng",
-    promoTrustBadge: "6年质保 · 6年免费保养",
+    promoTrustBadge: "6年质保 · 6年免费保养 · 7天维修承诺",
     editTitle: "编辑与草稿",
     editDesc: "所有内容在右侧画布实时修改，并自动保存到本地。",
     activeCanvas: "当前画布",
@@ -184,6 +188,7 @@ const studioCopy = {
     ariaValueSuffix: "数值",
     ariaPromoSubheading: "促销副标题",
     ariaPromoHeading: "促销主标题",
+    ariaPromoTrustBadge: "品牌保障徽章",
     ariaPromoModelName: "车型名称",
     ariaPromoSpec: "车型卖点",
     ariaPromoPrice: "原价",
@@ -233,6 +238,7 @@ const studioCopy = {
     toastPrintDone: "Opened print / vector PDF dialog",
     toastUndoDone: "Undid last change",
     showContactBarLabel: "Show advisor contact bar",
+    showOriginalPriceLabel: "Show original price column",
     setAsMain: "Set main",
     movePrev: "Move earlier",
     moveNext: "Move later",
@@ -274,7 +280,7 @@ const studioCopy = {
     ],
     defaultFooterLeft: "CHERY OFFICIAL DEALER BROCHURE",
     defaultFooterBrand: "Carloha Nigeria Authorized Showroom · carloha.com.ng",
-    promoTrustBadge: "6-Yr Warranty · Free Service",
+    promoTrustBadge: "6-Yr Warranty · 6-Yr Free Service · 7-Day Repair Promise",
     editTitle: "Edit & Draft",
     editDesc: "Edit directly on the preview; changes auto-save locally.",
     activeCanvas: "Active canvas",
@@ -325,6 +331,7 @@ const studioCopy = {
     ariaValueSuffix: "value",
     ariaPromoSubheading: "Promotion list subheading",
     ariaPromoHeading: "Promotion list heading",
+    ariaPromoTrustBadge: "Warranty & service badge",
     ariaPromoModelName: "model name",
     ariaPromoSpec: "specification",
     ariaPromoPrice: "price",
@@ -487,6 +494,8 @@ function clonePromotionBrochure(brochure) {
     ...brochure,
     heading: cloneLocalizedValue(brochure.heading),
     subheading: cloneLocalizedValue(brochure.subheading),
+    trustBadge: cloneLocalizedValue(brochure.trustBadge ?? promotionBrochureDefaults.trustBadge),
+    showOriginalPrice: brochure.showOriginalPrice !== false,
     footerNotes: brochure.footerNotes.map(note => cloneLocalizedValue(note)),
     contactLabel: cloneLocalizedValue(brochure.contactLabel),
     contactValue: cloneLocalizedValue(brochure.contactValue),
@@ -713,12 +722,16 @@ function mergeSavedDraft(raw) {
       if (!savedItem || !defaultById.has(savedItem.id) || seenIds.has(savedItem.id)) continue;
       const def = defaultById.get(savedItem.id);
       seenIds.add(savedItem.id);
+      const mergedPrice = mergeLocalized(savedItem.price, def.price);
+      if (savedItem.id === "promo-tiggo9-2wd" && mergedPrice.CN === "45000美金") {
+        mergedPrice.CN = def.price.CN;
+      }
       mergedPromoVehicles.push({
         ...def,
         enabled: savedItem.enabled !== false,
         name: mergeLocalized(savedItem.name, def.name),
         specs: mergeLocalized(savedItem.specs, def.specs),
-        price: mergeLocalized(savedItem.price, def.price),
+        price: mergedPrice,
         promoPrice: mergeLocalized(savedItem.promoPrice, def.promoPrice),
         image: (() => {
           const sanitizedSrc = sanitizeImageSrc(savedItem.image?.src, def.image.src);
@@ -737,10 +750,20 @@ function mergeSavedDraft(raw) {
       }
     }
 
+    const mergedSubheading = mergeLocalized(savedPromo.subheading, defaultPromo.subheading);
+    if (mergedSubheading.CN === "CARLOHA NIGERIA LTD") {
+      mergedSubheading.CN = defaultPromo.subheading.CN;
+    }
+    if (mergedSubheading.EN === "CARLOHA NIGERIA LTD") {
+      mergedSubheading.EN = defaultPromo.subheading.EN;
+    }
+
     mergedPromo = {
       ...defaultPromo,
       heading: mergeLocalized(savedPromo.heading, defaultPromo.heading),
-      subheading: mergeLocalized(savedPromo.subheading, defaultPromo.subheading),
+      subheading: mergedSubheading,
+      trustBadge: mergeLocalized(savedPromo.trustBadge, defaultPromo.trustBadge),
+      showOriginalPrice: savedPromo.showOriginalPrice !== false,
       footerNotes: Array.isArray(savedPromo.footerNotes) && savedPromo.footerNotes.length === defaultPromo.footerNotes.length
         ? defaultPromo.footerNotes.map((defNote, idx) => mergeLocalized(savedPromo.footerNotes[idx], defNote))
         : defaultPromo.footerNotes,
@@ -785,8 +808,11 @@ function mergeSavedDraft(raw) {
 }
 
 function getPromoCanvasHeightPx(vehicleCount) {
-  const rows = Math.max(1, Math.ceil(Math.max(1, vehicleCount) / 2));
-  return Math.max(680, Math.round(260 + rows * 320));
+  const count = Math.max(1, vehicleCount);
+  const fullRows = Math.floor(count / 2);
+  const hasSpotlight = count % 2 === 1;
+  const spotlightHeight = hasSpotlight ? 242 : 0;
+  return Math.max(540, Math.round(260 + fullRows * 340 + spotlightHeight));
 }
 
 function getPromoPdfHeightMm(vehicleCount, heightPx) {
@@ -1083,10 +1109,25 @@ function PromotionTemplate({
   onReplaceImage,
 }) {
   const isWarm = visualTheme === "showroom";
-  const rowCount = Math.max(1, Math.ceil(Math.max(1, visibleVehicles.length) / 2));
+  const count = Math.max(1, visibleVehicles.length);
+  const fullRowCount = Math.floor(count / 2);
+  const hasTrailingSpotlight = visibleVehicles.length % 2 === 1;
+  const showOriginalPrice = brochure.showOriginalPrice !== false;
+  const gridTemplateRows = hasTrailingSpotlight
+    ? fullRowCount > 0
+      ? `repeat(${fullRowCount}, minmax(0, 1fr)) 232px`
+      : "minmax(0, 1fr)"
+    : `repeat(${Math.max(1, fullRowCount)}, minmax(0, 1fr))`;
 
   function updateField(key, value) {
-    onUpdate(current => ({ ...current, [key]: setLocalizedValue(current[key], language, value) }));
+    onUpdate(current => ({
+      ...current,
+      [key]: setLocalizedValue(
+        current[key] ?? promotionBrochureDefaults[key],
+        language,
+        value
+      ),
+    }));
   }
 
   function updateVehicle(vehicleId, key, value) {
@@ -1109,7 +1150,7 @@ function PromotionTemplate({
 
   return (
     <article
-      className={`${styles.a4Page} ${styles.promotionPage} ${isWarm ? styles.promoThemeWarm : styles.promoThemeApple}`}
+      className={`${styles.a4Page} ${styles.promotionPage} ${isWarm ? styles.promoThemeWarm : styles.promoThemeApple} ${language === "EN" ? styles.englishBrochure : ""}`}
       style={{ height: `${promoHeightPx}px` }}
     >
       <header className={`${styles.promotionHeader} ${isWarm ? styles.promoMastheadWarm : styles.promoMastheadApple}`}>
@@ -1141,21 +1182,35 @@ function PromotionTemplate({
             />
           </div>
           {isWarm ? (
-            <div className={styles.promoTrustPill}>{ui.promoTrustBadge}</div>
+            <div className={styles.promoTrustPill}>
+              <EditableText
+                value={getLocalizedValue(brochure.trustBadge, language) || ui.promoTrustBadge}
+                ariaLabel={ui.ariaPromoTrustBadge}
+                className={styles.promoTrustPillText}
+                onChange={value => updateField("trustBadge", value)}
+              />
+            </div>
           ) : null}
         </div>
       </header>
 
       <section
         className={styles.promotionVehicleList}
-        style={{ gridTemplateRows: `repeat(${rowCount}, minmax(0, 1fr))` }}
+        style={{ gridTemplateRows }}
       >
-        {visibleVehicles.map((vehicle, index) => (
-          <article
-            className={`${styles.promotionVehicle} ${isWarm ? styles.promoCardWarm : styles.promoCardApple}`}
-            data-vehicle-id={vehicle.id}
-            key={vehicle.id}
-          >
+        {visibleVehicles.map((vehicle, index) => {
+          const isSpotlight = hasTrailingSpotlight && index === visibleVehicles.length - 1;
+          const priceValue = getLocalizedValue(vehicle.price, language);
+          const promoPriceValue = getLocalizedValue(vehicle.promoPrice, language);
+          const isOriginalPlaceholder = isPromoPricePlaceholder(priceValue);
+          const isPromoPlaceholder = isPromoPromoPricePlaceholder(promoPriceValue);
+          const strikeOriginalPrice =
+            Boolean(String(priceValue).trim()) &&
+            Boolean(String(promoPriceValue).trim()) &&
+            !isOriginalPlaceholder &&
+            !isPromoPlaceholder;
+
+          const cardHead = (
             <div className={styles.promoCardHead}>
               <div className={styles.promoCardTitleRow}>
                 {isWarm ? (
@@ -1168,16 +1223,18 @@ function PromotionTemplate({
                   onChange={value => updateVehicle(vehicle.id, "name", value)}
                 />
               </div>
-              {!isWarm && vehicle.category ? (
+              {vehicle.category ? (
                 <span className={styles.promoCategoryTag}>
                   {getLocalizedValue(vehicle.category, language)}
                 </span>
               ) : null}
             </div>
+          );
 
+          const cardImage = (
             <ImageSlot
               image={vehicle.image}
-              className={styles.promotionVehicleImage}
+              className={`${styles.promotionVehicleImage} ${isSpotlight ? styles.promoSpotlightImage : ""}`}
               onReplace={onReplaceImage}
               draggable={false}
               fit="contain"
@@ -1186,7 +1243,9 @@ function PromotionTemplate({
               imageShiftY={vehicle.image.shiftY ?? 0}
               ui={ui}
             />
+          );
 
+          const cardSpecs = (
             <EditableText
               value={getLocalizedValue(vehicle.specs, language)}
               ariaLabel={`${vehicle.image.label} ${ui.ariaPromoSpec}`}
@@ -1194,29 +1253,65 @@ function PromotionTemplate({
               multiline
               onChange={value => updateVehicle(vehicle.id, "specs", value)}
             />
+          );
 
-            <div className={styles.promotionPrices}>
-              <div className={styles.promoPriceOriginal}>
-                <span>{promotionLabels.price[language]}</span>
-                <EditableText
-                  value={getLocalizedValue(vehicle.price, language)}
-                  ariaLabel={`${vehicle.image.label} ${ui.ariaPromoPrice}`}
-                  className={styles.promotionPrice}
-                  onChange={value => updateVehicle(vehicle.id, "price", value)}
-                />
-              </div>
+          const cardPrices = (
+            <div
+              className={`${styles.promotionPrices} ${!showOriginalPrice ? styles.promotionPricesSingle : ""}`}
+            >
+              {showOriginalPrice ? (
+                <div className={styles.promoPriceOriginal}>
+                  <span>{promotionLabels.price[language]}</span>
+                  <EditableText
+                    value={priceValue}
+                    ariaLabel={`${vehicle.image.label} ${ui.ariaPromoPrice}`}
+                    className={`${styles.promotionPrice} ${strikeOriginalPrice ? styles.promotionPriceStruck : ""} ${isOriginalPlaceholder ? styles.promoPricePlaceholder : ""}`}
+                    onChange={value => updateVehicle(vehicle.id, "price", value)}
+                  />
+                </div>
+              ) : null}
               <div className={isWarm ? styles.promoPriceWarmRight : styles.promoPricePill}>
-                <span>{promotionLabels.promoPrice[language]}</span>
+                <span>
+                  {showOriginalPrice
+                    ? promotionLabels.promoPrice[language]
+                    : promotionLabels.singlePrice[language]}
+                </span>
                 <EditableText
-                  value={getLocalizedValue(vehicle.promoPrice, language)}
+                  value={promoPriceValue}
                   ariaLabel={`${vehicle.image.label} ${ui.ariaPromoPromoPrice}`}
-                  className={styles.promotionPromoPrice}
+                  className={`${styles.promotionPromoPrice} ${isPromoPlaceholder ? styles.promoPricePlaceholder : ""}`}
                   onChange={value => updateVehicle(vehicle.id, "promoPrice", value)}
                 />
               </div>
             </div>
-          </article>
-        ))}
+          );
+
+          return (
+            <article
+              className={`${styles.promotionVehicle} ${isWarm ? styles.promoCardWarm : styles.promoCardApple} ${isSpotlight ? styles.promotionVehicleSpotlight : ""}`}
+              data-vehicle-id={vehicle.id}
+              key={vehicle.id}
+            >
+              {isSpotlight ? (
+                <>
+                  <div className={styles.promoSpotlightMedia}>{cardImage}</div>
+                  <div className={styles.promoSpotlightBody}>
+                    {cardHead}
+                    {cardSpecs}
+                    {cardPrices}
+                  </div>
+                </>
+              ) : (
+                <>
+                  {cardHead}
+                  {cardImage}
+                  {cardSpecs}
+                  {cardPrices}
+                </>
+              )}
+            </article>
+          );
+        })}
       </section>
 
       <footer className={`${styles.promotionFooter} ${isWarm ? styles.promoFooterWarm : styles.promoFooterApple}`}>
@@ -1581,11 +1676,13 @@ export default function ChineseDealerBrochure() {
       : "A4 · 210 × 297 mm";
 
   useEffect(() => {
+    let resolvedTemplateId = "singleVehicle";
     try {
       const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
       if (raw) {
         const parsed = mergeSavedDraft(JSON.parse(raw));
         if (parsed) {
+          resolvedTemplateId = parsed.templateId;
           setTemplateId(parsed.templateId);
           setVisualTheme(parsed.visualTheme);
           setSelectedVehicleId(parsed.selectedVehicleId);
@@ -1609,6 +1706,7 @@ export default function ChineseDealerBrochure() {
       const paramModel = params.get("model");
       const paramTheme = params.get("theme");
       if (paramTemplate && VALID_TEMPLATES.has(paramTemplate)) {
+        resolvedTemplateId = paramTemplate;
         setTemplateId(paramTemplate);
       }
       const normalizedTheme = normalizeVisualTheme(paramTheme);
@@ -1621,6 +1719,10 @@ export default function ChineseDealerBrochure() {
         setSelectedVehicleId(paramModel);
       }
     } catch {}
+
+    if (resolvedTemplateId === "promotionList") {
+      setZoomMode("fitWidth");
+    }
 
     hasLoadedDraftRef.current = true;
   }, []);
@@ -1956,6 +2058,19 @@ export default function ChineseDealerBrochure() {
           ? { ...vehicle, image: { ...vehicle.image, src, scale: 1, shiftX: 0, shiftY: 0 } }
           : vehicle
       )),
+    }));
+  }
+
+  function handleTemplateChange(nextTemplateId) {
+    setTemplateId(nextTemplateId);
+    setZoomMode(nextTemplateId === "promotionList" ? "fitWidth" : "fitPage");
+    previewRailRef.current?.scrollTo({ top: 0 });
+  }
+
+  function togglePromotionOriginalPrice() {
+    updatePromotion(current => ({
+      ...current,
+      showOriginalPrice: current.showOriginalPrice === false,
     }));
   }
 
@@ -2521,7 +2636,7 @@ export default function ChineseDealerBrochure() {
           <select
             aria-label={ui.templateLabel}
             value={templateId}
-            onChange={event => setTemplateId(event.target.value)}
+            onChange={event => handleTemplateChange(event.target.value)}
           >
             <option value="singleVehicle">{ui.templateSingle}</option>
             <option value="promotionList">{ui.templatePromo}</option>
@@ -2633,7 +2748,7 @@ export default function ChineseDealerBrochure() {
                 <select
                   id="brochureTemplate"
                   value={templateId}
-                  onChange={event => setTemplateId(event.target.value)}
+                  onChange={event => handleTemplateChange(event.target.value)}
                 >
                   <option value="singleVehicle">{ui.templateSingle}</option>
                   <option value="promotionList">{ui.templatePromo}</option>
@@ -2745,6 +2860,17 @@ export default function ChineseDealerBrochure() {
                     onChange={toggleSingleVehicleContact}
                   />
                   <span>{ui.showContactBarLabel}</span>
+                </label>
+              ) : null}
+
+              {isPromotionList ? (
+                <label className={styles.contactToggleRow}>
+                  <input
+                    type="checkbox"
+                    checked={promotionBrochure.showOriginalPrice !== false}
+                    onChange={togglePromotionOriginalPrice}
+                  />
+                  <span>{ui.showOriginalPriceLabel}</span>
                 </label>
               ) : null}
             </div>

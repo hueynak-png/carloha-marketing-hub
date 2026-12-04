@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {
   computeSafeExportScale,
   detectUnfilledPlaceholders,
+  isPromoPricePlaceholder,
+  isPromoPromoPricePlaceholder,
 } from "../lib/brochureExportHelpers.js";
 import {
   brochureVehicles,
@@ -24,6 +26,12 @@ test("brochure data excludes iCAUR V23 and pre-fills Li Auto hero photos", () =>
       v => Boolean(v.category?.CN?.trim()) && Boolean(v.category?.EN?.trim())
     )
   );
+  const tiggo9TwoWd = promotionBrochureDefaults.vehicles.find(v => v.id === "promo-tiggo9-2wd");
+  assert.equal(tiggo9TwoWd?.price?.CN, "45,000美金");
+  assert.ok(promotionBrochureDefaults.trustBadge?.CN?.includes("7天维修承诺"));
+  assert.ok(promotionBrochureDefaults.trustBadge?.EN?.includes("7-Day Repair Promise"));
+  assert.notEqual(promotionBrochureDefaults.subheading?.CN, "CARLOHA NIGERIA LTD");
+  assert.equal(promotionBrochureDefaults.showOriginalPrice, true);
   assert.equal(liAutoBrochureDefaults.liL6Max.images[0].src, "/vehicles/li-l6.jpg");
   assert.equal(liAutoBrochureDefaults.liL9Ultra.images[0].src, "/vehicles/li-l9.jpg");
 });
@@ -53,21 +61,21 @@ test("computeSafeExportScale caps iOS A4 edge to <= 4096px", () => {
 test("computeSafeExportScale caps Promotion List long poster on desktop and iOS", () => {
   const desktopScale = computeSafeExportScale({
     width: 794,
-    height: 1540,
+    height: 1620,
     preferredScale: 4,
     isIOS: false,
   });
-  assert.ok(794 * desktopScale * 1540 * desktopScale <= 20_000_000);
-  assert.ok(1540 * desktopScale <= 8192);
+  assert.ok(794 * desktopScale * 1620 * desktopScale <= 20_000_000);
+  assert.ok(1620 * desktopScale <= 8192);
 
   const iosScale = computeSafeExportScale({
     width: 794,
-    height: 1540,
+    height: 1620,
     preferredScale: 4,
     isIOS: true,
   });
-  assert.ok(1540 * iosScale <= 4096);
-  assert.ok(794 * iosScale * 1540 * iosScale <= 14_000_000);
+  assert.ok(1620 * iosScale <= 4096);
+  assert.ok(794 * iosScale * 1620 * iosScale <= 14_000_000);
   assert.ok(iosScale >= 2);
 });
 
@@ -113,6 +121,31 @@ test("detectUnfilledPlaceholders detects defaults and clears once customized acr
     },
   });
   assert.deepEqual(cleanPromoWarnings, []);
+
+  // 1b. Single-price mode ignores hidden original price placeholders
+  const promoOnlyVehicles = promotionBrochureDefaults.vehicles.map(v => ({
+    ...v,
+    promoPrice: { CN: "42,000美金", EN: "USD 42,000" },
+  }));
+  const hiddenOriginalWarnings = detectUnfilledPlaceholders({
+    templateId: "promotionList",
+    language: "CN",
+    visiblePromoVehicles: promoOnlyVehicles,
+    promotionBrochure: {
+      ...promotionBrochureDefaults,
+      showOriginalPrice: false,
+      contactValue: { CN: "张三 +234 801 234 5678", EN: "John +234 801 234 5678" },
+    },
+  });
+  assert.deepEqual(hiddenOriginalWarnings, []);
+
+  assert.equal(isPromoPricePlaceholder("编辑原价"), true);
+  assert.equal(isPromoPricePlaceholder("Edit price"), true);
+  assert.equal(isPromoPricePlaceholder("45,000美金"), false);
+  assert.equal(isPromoPricePlaceholder(""), false);
+  assert.equal(isPromoPromoPricePlaceholder("编辑促销价"), true);
+  assert.equal(isPromoPromoPricePlaceholder("edit promo price"), true);
+  assert.equal(isPromoPromoPricePlaceholder("42,000美金"), false);
 
   // 2. Li Auto Brochure (hero image is pre-filled, optional sub-slots are empty)
   const liAutoWarnings = detectUnfilledPlaceholders({
