@@ -1106,10 +1106,14 @@ function PromotionTemplate({
     >
       <header className={`${styles.promotionHeader} ${isWarm ? styles.promoMastheadWarm : styles.promoMastheadApple}`}>
         <div className={styles.promoTopLogos}>
-          <img className={styles.promotionLogo} src={brochure.logo} alt="Carloha logo" />
+          <img
+            className={styles.promotionLogo}
+            src={isWarm ? "/brochure-assets/carloha-logo-white.png" : brochure.logo}
+            alt="Carloha logo"
+          />
           <img
             className={styles.promotionCheryLogo}
-            src="/brochure-assets/chery-logo-black.png"
+            src={isWarm ? "/brochure-assets/chery-logo-white.png" : "/brochure-assets/chery-logo-black.png"}
             alt="Chery logo"
           />
         </div>
@@ -2903,11 +2907,15 @@ export default function ChineseDealerBrochure() {
                     <header className={styles.warmHeader}>
                       <div className={styles.warmBrandBar}>
                         <div className={styles.warmBrandLeft}>
-                          <img className={styles.warmWhiteCarloha} src={currentVehicle.logo} alt="Carloha logo" />
+                          <img
+                            className={styles.warmWhiteCarloha}
+                            src="/brochure-assets/carloha-logo-white.png"
+                            alt="Carloha logo"
+                          />
                           <span className={styles.warmBrandPipe} />
                           <img
                             className={styles.warmWhiteChery}
-                            src="/brochure-assets/chery-logo-black.png"
+                            src="/brochure-assets/chery-logo-white.png"
                             alt="Chery logo"
                           />
                         </div>
