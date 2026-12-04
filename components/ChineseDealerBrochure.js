@@ -764,7 +764,7 @@ function mergeSavedDraft(raw) {
 
   return {
     templateId: VALID_TEMPLATES.has(raw.templateId) ? raw.templateId : "singleVehicle",
-    visualTheme: normalizeVisualTheme(raw.visualTheme) || "minimal",
+    visualTheme: normalizeVisualTheme(raw.visualTheme) || "showroom",
     selectedVehicleId: raw.selectedVehicleId && mergedVehicles[raw.selectedVehicleId]
       ? raw.selectedVehicleId
       : defaultBrochureVehicleId,
@@ -1480,7 +1480,7 @@ function VipInvitationTemplate({ invitation, language, ui, onUpdateField }) {
 
 export default function ChineseDealerBrochure() {
   const [templateId, setTemplateId] = useState("singleVehicle");
-  const [visualTheme, setVisualTheme] = useState("minimal");
+  const [visualTheme, setVisualTheme] = useState("showroom");
   const [selectedVehicleId, setSelectedVehicleId] = useState(defaultBrochureVehicleId);
   const [selectedLiAutoModelId, setSelectedLiAutoModelId] = useState("liL6Max");
   const [brochureLanguage, setBrochureLanguage] = useState("CN");
@@ -2052,7 +2052,7 @@ export default function ChineseDealerBrochure() {
 
     const { default: html2canvas } = await import("html2canvas");
     return html2canvas(brochureRef.current, {
-      backgroundColor: isVipInvitation ? "#002D28" : visualTheme === "showroom" ? "#FAF7F3" : "#FFFFFF",
+      backgroundColor: isVipInvitation ? "#002D28" : visualTheme === "showroom" ? "#FCFBF9" : "#FFFFFF",
       scale: safeScale,
       useCORS: true,
       allowTaint: true,
@@ -2534,20 +2534,20 @@ export default function ChineseDealerBrochure() {
           {(isSingleVehicle || isPromotionList) ? (
             <div className={`${styles.languageToggle} ${styles.mobileQuickStyleToggle}`} aria-label={ui.themeAria}>
               <button
-                className={visualTheme === "minimal" ? styles.activeLanguage : ""}
-                type="button"
-                onClick={() => setVisualTheme("minimal")}
-                aria-pressed={visualTheme === "minimal"}
-              >
-                {ui.themeMinimal}
-              </button>
-              <button
                 className={visualTheme === "showroom" ? styles.activeLanguage : ""}
                 type="button"
                 onClick={() => setVisualTheme("showroom")}
                 aria-pressed={visualTheme === "showroom"}
               >
                 {ui.themeShowroom}
+              </button>
+              <button
+                className={visualTheme === "minimal" ? styles.activeLanguage : ""}
+                type="button"
+                onClick={() => setVisualTheme("minimal")}
+                aria-pressed={visualTheme === "minimal"}
+              >
+                {ui.themeMinimal}
               </button>
             </div>
           ) : null}
@@ -2703,20 +2703,20 @@ export default function ChineseDealerBrochure() {
                   <span className={styles.controlLabel}>{ui.themeLabel}</span>
                   <div className={styles.languageToggle} aria-label={ui.themeAria}>
                     <button
-                      className={visualTheme === "minimal" ? styles.activeLanguage : ""}
-                      type="button"
-                      onClick={() => setVisualTheme("minimal")}
-                      aria-pressed={visualTheme === "minimal"}
-                    >
-                      {ui.themeMinimal}
-                    </button>
-                    <button
                       className={visualTheme === "showroom" ? styles.activeLanguage : ""}
                       type="button"
                       onClick={() => setVisualTheme("showroom")}
                       aria-pressed={visualTheme === "showroom"}
                     >
                       {ui.themeShowroom}
+                    </button>
+                    <button
+                      className={visualTheme === "minimal" ? styles.activeLanguage : ""}
+                      type="button"
+                      onClick={() => setVisualTheme("minimal")}
+                      aria-pressed={visualTheme === "minimal"}
+                    >
+                      {ui.themeMinimal}
                     </button>
                   </div>
                 </div>
@@ -2913,28 +2913,17 @@ export default function ChineseDealerBrochure() {
                         </div>
                         <span className={styles.warmOfficialPill}>{ui.singleOfficialEyebrow}</span>
                       </div>
-                      <div className={styles.warmHeaderMain}>
-                        <EditableText
-                          value={currentCopy.title}
-                          ariaLabel={ui.ariaBrochureTitle}
-                          className={styles.warmTitle}
-                          multiline
-                          onChange={updateTitle}
-                        />
-                        {priceSpecRow ? (
-                          <div className={styles.warmPriceBox}>
-                            <span className={styles.warmPriceBoxLabel}>{ui.retailPriceLabel}</span>
-                            <EditableText
-                              value={currentCopy.specs[priceSpecRow.key]}
-                              ariaLabel={`${priceSpecRow.label[brochureLanguage]} ${ui.ariaValueSuffix}`}
-                              className={styles.warmPriceValue}
-                              multiline
-                              onChange={value => updateSpec(priceSpecRow.key, value)}
-                            />
-                          </div>
-                        ) : null}
-                      </div>
                     </header>
+
+                    <div className={styles.warmTitleRow}>
+                      <EditableText
+                        value={currentCopy.title}
+                        ariaLabel={ui.ariaBrochureTitle}
+                        className={styles.warmTitle}
+                        multiline
+                        onChange={updateTitle}
+                      />
+                    </div>
 
                     <section className={styles.warmHeroRow}>
                       <ImageSlot
@@ -2955,19 +2944,33 @@ export default function ChineseDealerBrochure() {
                         onReplace={replaceImage}
                         ui={ui}
                       />
-                      <div className={styles.warmSpecCard}>
-                        {nonPriceSpecRows.map(row => (
-                          <div className={styles.warmSpecRow} key={row.key}>
-                            <span className={styles.warmSpecLabel}>{row.label[brochureLanguage]}</span>
+                      <div className={styles.warmHeroRight}>
+                        {priceSpecRow ? (
+                          <div className={styles.warmPriceCard}>
+                            <span className={styles.warmPriceBoxLabel}>{ui.officialPriceLabel}</span>
                             <EditableText
-                              value={currentCopy.specs[row.key]}
-                              ariaLabel={`${row.label[brochureLanguage]} ${ui.ariaValueSuffix}`}
-                              className={styles.warmSpecValue}
-                              multiline={row.key !== "dimensions" && row.key !== "tireSize"}
-                              onChange={value => updateSpec(row.key, value)}
+                              value={currentCopy.specs[priceSpecRow.key]}
+                              ariaLabel={`${priceSpecRow.label[brochureLanguage]} ${ui.ariaValueSuffix}`}
+                              className={styles.warmPriceValue}
+                              multiline
+                              onChange={value => updateSpec(priceSpecRow.key, value)}
                             />
                           </div>
-                        ))}
+                        ) : null}
+                        <div className={styles.warmSpecCard}>
+                          {nonPriceSpecRows.map(row => (
+                            <div className={styles.warmSpecRow} key={row.key}>
+                              <span className={styles.warmSpecLabel}>{row.label[brochureLanguage]}</span>
+                              <EditableText
+                                value={currentCopy.specs[row.key]}
+                                ariaLabel={`${row.label[brochureLanguage]} ${ui.ariaValueSuffix}`}
+                                className={styles.warmSpecValue}
+                                multiline={row.key !== "dimensions" && row.key !== "tireSize"}
+                                onChange={value => updateSpec(row.key, value)}
+                              />
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     </section>
 

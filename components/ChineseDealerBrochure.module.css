@@ -1171,11 +1171,11 @@
 }
 
 .appleHeroBento {
-  margin-top: 10px;
+  margin-top: 12px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 282px;
   gap: 12px;
-  height: 254px;
+  height: 268px;
   flex-shrink: 0;
 }
 
@@ -1271,7 +1271,7 @@
 }
 
 .applePromiseBento {
-  margin-top: 10px;
+  margin-top: 12px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
@@ -1281,7 +1281,7 @@
 .applePromiseCard {
   background: #f5f5f7;
   border-radius: 12px;
-  padding: 8px 12px;
+  padding: 9px 12px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1302,15 +1302,15 @@
 }
 
 .appleGalleryBento {
-  margin-top: 10px;
+  margin-top: 12px;
   flex: 1 1 auto;
   min-height: 0;
-  max-height: 624px;
+  max-height: 646px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: repeat(3, minmax(0, 1fr));
-  gap: 10px 12px;
-  padding-bottom: 10px;
+  gap: 11px 12px;
+  padding-bottom: 12px;
 }
 
 .applePhotoSlot {
@@ -1363,14 +1363,14 @@
 
 .singleThemeWarm {
   padding: 0;
-  background: #faf7f3;
+  background: #fcfbf9;
   color: #1c1917;
   font-family: var(--font-sans, "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif);
 }
 
 .warmHeader {
-  background: linear-gradient(135deg, #e8531e 0%, #d24312 100%);
-  padding: 14px 34px 15px;
+  background: linear-gradient(135deg, #e8531e 0%, #c83e10 100%);
+  padding: 12px 34px;
   color: #ffffff;
   flex-shrink: 0;
 }
@@ -1389,7 +1389,7 @@
 }
 
 .warmWhiteCarloha {
-  height: 21px;
+  height: 22px;
   width: auto;
   filter: brightness(0) invert(1);
   object-fit: contain;
@@ -1397,12 +1397,12 @@
 
 .warmBrandPipe {
   width: 1px;
-  height: 16px;
+  height: 15px;
   background: rgba(255, 255, 255, 0.45);
 }
 
 .warmWhiteChery {
-  height: 14px;
+  height: 13.5px;
   width: auto;
   filter: brightness(0) invert(1);
   object-fit: contain;
@@ -1410,101 +1410,104 @@
 }
 
 .warmOfficialPill {
-  padding: 4px 10px;
+  padding: 3.5px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   color: #ffffff;
   white-space: nowrap;
 }
 
-.warmHeaderMain {
-  margin-top: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+.warmTitleRow {
+  padding: 14px 34px 11px;
+  flex-shrink: 0;
 }
 
 .warmTitle {
-  flex: 1;
+  display: block;
   min-width: 0;
+  padding-left: 11px;
+  border-left: 3.5px solid #e8531e;
   font-family: var(--font-display, "Archivo", "Noto Sans SC", "PingFang SC", sans-serif);
-  font-size: 20.5px;
-  font-weight: 900;
-  line-height: 1.28;
-  letter-spacing: -0.015em;
-  color: #ffffff;
+  font-size: 21.5px;
+  font-weight: 800;
+  line-height: 1.26;
+  letter-spacing: -0.02em;
+  color: #1c1917;
 }
 
 .englishBrochure .warmTitle {
-  font-size: 18.5px;
-}
-
-.warmPriceBox {
-  background: #ffffff;
-  color: #1c1917;
-  border-radius: 10px;
-  padding: 8px 14px;
-  width: 268px;
-  flex-shrink: 0;
-  box-shadow: 0 8px 20px rgba(120, 32, 4, 0.18);
-}
-
-.warmPriceBoxLabel {
-  display: block;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #78716c;
-  text-transform: uppercase;
-}
-
-.warmPriceValue {
-  display: block;
-  margin-top: 3px;
-  font-family: var(--font-display, "Archivo", "Noto Sans SC", sans-serif);
-  font-size: 16px;
-  font-weight: 800;
-  color: #e8531e;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.26;
-  white-space: pre-line;
-  overflow-wrap: break-word;
+  font-size: 19.5px;
 }
 
 .warmHeroRow {
-  margin: 12px 34px 10px;
+  margin: 0 34px 12px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 276px;
+  grid-template-columns: minmax(0, 1fr) 282px;
   gap: 12px;
-  height: 248px;
+  height: 266px;
   flex-shrink: 0;
 }
 
 .warmHeroSlot {
   width: 100%;
   height: 100%;
-  border-radius: 12px;
+  border-radius: 14px;
   background: #ffffff;
-  border: 1px solid #eae2d9;
+  border: 1px solid #e7e0d7;
   box-shadow: none;
 }
 
+.warmHeroRight {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.warmPriceCard {
+  background: linear-gradient(135deg, #e8531e 0%, #c83e10 100%);
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 10px 14px;
+  flex-shrink: 0;
+}
+
+.warmPriceBoxLabel {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.warmPriceValue {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-display, "Archivo", "Noto Sans SC", sans-serif);
+  font-size: 16.5px;
+  font-weight: 800;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.28;
+  white-space: pre-line;
+  overflow-wrap: break-word;
+}
+
 .warmSpecCard {
-  background: #ffffff;
-  border: 1px solid #eae2d9;
-  border-top: 3px solid #e8531e;
-  border-radius: 12px;
+  flex: 1 1 auto;
+  min-height: 0;
+  background: #f5f0ea;
+  border-radius: 14px;
   padding: 8px 14px;
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
   min-width: 0;
-  min-height: 0;
 }
 
 .warmSpecRow {
@@ -1513,7 +1516,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 4px 0;
-  border-bottom: 1px dashed #ebe3da;
+  border-bottom: 1px solid #e6ddd3;
 }
 
 .warmSpecRow:last-child {
@@ -1522,16 +1525,17 @@
 
 .warmSpecLabel {
   flex-shrink: 0;
-  font-size: 11px;
-  font-weight: 800;
-  color: #78716c;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #6b635b;
+  line-height: 1.2;
 }
 
 .warmSpecValue {
   min-width: 0;
   text-align: right;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   color: #1c1917;
   font-variant-numeric: tabular-nums;
   line-height: 1.24;
@@ -1542,82 +1546,101 @@
 }
 
 .warmPromiseBar {
-  margin: 0 34px 10px;
-  padding: 7px 14px;
-  border-radius: 8px;
-  background: #fff1ea;
-  border: 1px solid #f9cbb6;
-  display: flex;
+  margin: 0 34px 12px;
+  padding: 8.5px 0;
+  border-radius: 11px;
+  background: #fff4ee;
+  border: 1px solid #f7cbb6;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: center;
-  justify-content: center;
-  gap: 22px;
-  font-size: 12px;
-  font-weight: 800;
-  color: #9a3412;
   flex-shrink: 0;
 }
 
 .warmPromiseItem {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 8px;
+  border-right: 1px solid #f2c2ac;
+  font-size: 12px;
+  font-weight: 600;
+  color: #292524;
+}
+
+.warmPromiseItem:last-child {
+  border-right: 0;
 }
 
 .warmPromiseItem strong {
-  color: #e8531e;
+  color: #c73e0e;
   font-family: var(--font-display, "Archivo", sans-serif);
-  font-size: 14.5px;
+  font-size: 15.5px;
   font-weight: 800;
+  line-height: 1;
 }
 
 .warmGallery {
   flex: 1 1 auto;
   min-height: 0;
-  max-height: 624px;
-  padding: 0 34px 10px;
+  max-height: 648px;
+  padding: 0 34px 14px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: repeat(3, minmax(0, 1fr));
-  gap: 10px 12px;
+  gap: 11px 12px;
 }
 
 .warmGallerySlot {
   width: 100%;
   height: 100%;
   min-height: 0;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #ffffff;
-  border: 1px solid #eae2d9;
+  border: 1px solid #e7e0d7;
   box-shadow: none;
 }
 
 .warmFooter {
   margin-top: auto;
-  background: #ffffff;
-  border-top: 2px solid #e8531e;
+  background: #1c1917;
+  border-top: 2.5px solid #e8531e;
   padding: 11px 34px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #44403c;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #d6d3d1;
   flex-shrink: 0;
 }
 
+.warmFooter .singleContactName {
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.warmFooter .singleContactNote {
+  color: #d6d3d1;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
 .warmFooterPhone {
-  color: #e8531e;
-  font-size: 13px;
+  color: #ff8a5b;
+  font-size: 12.5px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
 .warmFooterQuiet {
-  font-size: 11px;
-  font-weight: 700;
-  color: #78716c;
-  letter-spacing: 0.04em;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #d6d3d1;
+  letter-spacing: 0.02em;
 }
 
 
@@ -1657,16 +1680,16 @@
 }
 
 .imageSlot.warmHeroSlot {
-  border-radius: 12px;
+  border-radius: 14px;
   background: #ffffff;
-  border: 1px solid #eae2d9;
+  border: 1px solid #e7e0d7;
   box-shadow: none;
 }
 
 .imageSlot.warmGallerySlot {
-  border-radius: 10px;
+  border-radius: 12px;
   background: #ffffff;
-  border: 1px solid #eae2d9;
+  border: 1px solid #e7e0d7;
   box-shadow: none;
 }
 
@@ -2857,8 +2880,10 @@
   .singleThemeApple,
   .singleThemeWarm,
   .warmHeader,
-  .warmPriceBox,
+  .warmPriceCard,
+  .warmSpecCard,
   .warmPromiseBar,
+  .warmFooter,
   .applePriceTile,
   .appleSpecTile,
   .applePromiseCard,
