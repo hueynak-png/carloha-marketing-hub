@@ -1111,11 +1111,11 @@ function PromotionTemplate({
   const isWarm = visualTheme === "showroom";
   const count = Math.max(1, visibleVehicles.length);
   const fullRowCount = Math.floor(count / 2);
-  const hasTrailingSpotlight = visibleVehicles.length % 2 === 1;
+  const hasLeadingSpotlight = visibleVehicles.length % 2 === 1;
   const showOriginalPrice = brochure.showOriginalPrice !== false;
-  const gridTemplateRows = hasTrailingSpotlight
+  const gridTemplateRows = hasLeadingSpotlight
     ? fullRowCount > 0
-      ? `repeat(${fullRowCount}, minmax(0, 1fr)) 232px`
+      ? `232px repeat(${fullRowCount}, minmax(0, 1fr))`
       : "minmax(0, 1fr)"
     : `repeat(${Math.max(1, fullRowCount)}, minmax(0, 1fr))`;
 
@@ -1199,7 +1199,7 @@ function PromotionTemplate({
         style={{ gridTemplateRows }}
       >
         {visibleVehicles.map((vehicle, index) => {
-          const isSpotlight = hasTrailingSpotlight && index === visibleVehicles.length - 1;
+          const isSpotlight = hasLeadingSpotlight && index === 0;
           const priceValue = getLocalizedValue(vehicle.price, language);
           const promoPriceValue = getLocalizedValue(vehicle.promoPrice, language);
           const isOriginalPlaceholder = isPromoPricePlaceholder(priceValue);
