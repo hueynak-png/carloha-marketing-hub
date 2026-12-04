@@ -4,7 +4,7 @@ import Link from "next/link";
 import OptimizedImage from "./OptimizedImage";
 import { collapseVehicleAssets } from "../lib/assetPolicy";
 import { inferBrand } from "../lib/brands";
-import { slugify } from "../lib/data";
+import { getVehicleImageClass, slugify } from "../lib/data";
 import useLanguage from "./useLanguage";
 
 export default function VehicleCard({ vehicle }) {
@@ -23,7 +23,19 @@ export default function VehicleCard({ vehicle }) {
       : vehicle.vehicle;
 
   const summaryText = firstAsset
-    ? `${firstAsset.policy === "customer_file" ? (isCn ? "独立单文件" : "Single File") : resolvedAssets.length > 1 ? (isCn ? `${resolvedAssets.length} 项资料` : `${resolvedAssets.length} Assets`) : (isCn ? "官方资料包" : "Drive Pack")}${vehicle.lastUpdated ? (isCn ? `，更新于 ${vehicle.lastUpdated}` : `, updated ${vehicle.lastUpdated}`) : ""}`
+    ? `${
+        resolvedAssets.length > 1
+          ? isCn
+            ? `${resolvedAssets.length} 项资料`
+            : `${resolvedAssets.length} Assets`
+          : firstAsset.policy === "customer_file"
+          ? isCn
+            ? "独立单文件"
+            : "Single File"
+          : isCn
+          ? "官方资料包"
+          : "Drive Pack"
+      }${vehicle.lastUpdated ? (isCn ? `，更新于 ${vehicle.lastUpdated}` : `, updated ${vehicle.lastUpdated}`) : ""}`
     : isCn
     ? "资料整理中"
     : "Coming Soon";
@@ -62,6 +74,7 @@ export default function VehicleCard({ vehicle }) {
           <OptimizedImage
             src={vehicle.image}
             alt={displayName}
+            className={getVehicleImageClass(vehicle.vehicle)}
             sizes="(max-width: 860px) 100vw, 360px"
           />
         ) : (

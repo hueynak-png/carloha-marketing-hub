@@ -74,3 +74,24 @@ test("Tiggo 7 NEW uses read-only /preview URL and keeps empty Vehicle Image", ()
   assert.equal(tiggo7Assets[0].badge.CN, "可发客户");
   assert.match(tiggo7Assets[0].title.CN, /配置表/);
 });
+
+test("Tiggo V exposes 4 distinct assets with EN/CN links and proper sharing guardrails", () => {
+  const tiggoVRows = seedVehicleMaterials.filter(row => row.Vehicle === "Tiggo V");
+  const tiggoVAssets = collapseVehicleAssets(tiggoVRows, "Tiggo V");
+  assert.equal(tiggoVAssets.length, 4);
+
+  const byType = Object.fromEntries(tiggoVAssets.map(asset => [asset.materialType, asset]));
+  assert.equal(byType["Specification Sheet"].policy, "customer_file");
+  assert.equal(byType["Specification Sheet"].canShareWhatsapp, true);
+  assert.match(byType["Specification Sheet"].cnUrl, /1A5-CssjiALU5HYCWhd_ZWlqysPZl_TVk\/preview$/);
+
+  assert.equal(byType.Brochures.policy, "internal");
+  assert.equal(byType.Brochures.canShareWhatsapp, false);
+  assert.match(byType.Brochures.cnUrl, /1UUo8UeQRf9ElhIo4EZbmsyihgXSjwcca/);
+
+  assert.equal(byType["Official Photos"].policy, "folder");
+  assert.equal(byType["Official Photos"].canShareWhatsapp, false);
+
+  assert.equal(byType["Training Materials"].policy, "internal");
+  assert.equal(byType["Training Materials"].canShareWhatsapp, false);
+});

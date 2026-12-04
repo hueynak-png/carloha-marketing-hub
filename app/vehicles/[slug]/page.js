@@ -4,7 +4,7 @@ import AssetActionRow from "../../../components/AssetActionRow";
 import OptimizedImage from "../../../components/OptimizedImage";
 import { classifyAssetPolicy, collapseVehicleAssets } from "../../../lib/assetPolicy";
 import { BRAND_META } from "../../../lib/brands";
-import { getVehicleMaterials, groupByVehicle, redactInternalMaterials, slugify } from "../../../lib/data";
+import { getVehicleImageClass, getVehicleMaterials, groupByVehicle, redactInternalMaterials, slugify } from "../../../lib/data";
 import { isInternalUnlocked } from "../../../lib/internalAuth";
 import { redactLiAutoCatalog } from "../../../lib/liAutoData";
 import { siteCopy } from "../../../lib/siteCopy";
@@ -143,7 +143,13 @@ export default async function VehicleDetail({ params }) {
 
         <div className={`vehicleStage detailVehicleStage ${isLiAuto && vehicle.image ? "vehicleStageFull" : "vehicleStageWhite"}`}>
           {vehicle.image ? (
-            <OptimizedImage src={vehicle.image} alt={displayTitle} sizes="(max-width: 860px) 100vw, 420px" priority />
+            <OptimizedImage
+              src={vehicle.image}
+              alt={displayTitle}
+              className={getVehicleImageClass(vehicle.vehicle)}
+              sizes="(max-width: 860px) 100vw, 420px"
+              priority
+            />
           ) : (
             <div className="vehicleStageEmpty">
               <strong>{displayTitle}</strong>

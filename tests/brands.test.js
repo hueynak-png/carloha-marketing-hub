@@ -8,6 +8,7 @@ import { LI_AUTO_DOCUMENTS, redactLiAutoCatalog } from "../lib/liAutoData.js";
 test("inferBrand classifies Chery, iCAUR, and Li Auto models accurately", () => {
   assert.equal(inferBrand("Tiggo 9"), "Chery");
   assert.equal(inferBrand("Tiggo 7"), "Chery");
+  assert.equal(inferBrand("Tiggo V"), "Chery");
   assert.equal(inferBrand("iCAUR V23"), "iCAUR");
   assert.equal(inferBrand("Li L6 Max"), "Li Auto");
   assert.equal(inferBrand("Li L9 Ultra"), "Li Auto");

@@ -5,7 +5,7 @@ import Link from "next/link";
 import OptimizedImage from "./OptimizedImage";
 import { collapseVehicleAssets } from "../lib/assetPolicy";
 import { CARLOHA_WIKI_URL } from "../lib/config";
-import { slugify } from "../lib/data";
+import { getVehicleImageClass, slugify } from "../lib/data";
 import useLanguage from "./useLanguage";
 
 function ToolIcon({ kind }) {
@@ -145,7 +145,10 @@ export default function HomePortalClient({
     },
   ];
 
-  const remainingDesktopCount = Math.max(0, cheryVehicles.length - 8);
+  const remainingDesktopVehicles = cheryVehicles.slice(8);
+  const remainingDesktopCount = remainingDesktopVehicles.length;
+  const remainingDesktopNamesCn = remainingDesktopVehicles.map(v => v.vehicle).join("、");
+  const remainingDesktopNamesEn = remainingDesktopVehicles.map(v => v.vehicle).join(", ");
 
   return (
     <div className="homeV3">
@@ -188,7 +191,19 @@ export default function HomePortalClient({
             const firstAsset = resolvedAssets[0];
             const isReady = resolvedAssets.length > 0;
             const summaryText = firstAsset
-              ? `${firstAsset.policy === "customer_file" ? (isCn ? "独立单文件" : "Single File") : (isCn ? "官方资料包" : "Drive Pack")}${vehicle.lastUpdated ? (isCn ? `，更新于 ${vehicle.lastUpdated}` : `, updated ${vehicle.lastUpdated}`) : ""}`
+              ? `${
+                  resolvedAssets.length > 1
+                    ? isCn
+                      ? `${resolvedAssets.length} 项资料`
+                      : `${resolvedAssets.length} Assets`
+                    : firstAsset.policy === "customer_file"
+                    ? isCn
+                      ? "独立单文件"
+                      : "Single File"
+                    : isCn
+                    ? "官方资料包"
+                    : "Drive Pack"
+                }${vehicle.lastUpdated ? (isCn ? `，更新于 ${vehicle.lastUpdated}` : `, updated ${vehicle.lastUpdated}`) : ""}`
               : isCn
               ? "资料整理中"
               : "Coming Soon";
@@ -204,6 +219,7 @@ export default function HomePortalClient({
                     <OptimizedImage
                       src={vehicle.image}
                       alt={vehicle.vehicle}
+                      className={getVehicleImageClass(vehicle.vehicle)}
                       sizes="(max-width: 860px) 78vw, 300px"
                     />
                   ) : (
@@ -256,8 +272,8 @@ export default function HomePortalClient({
                   ? "收起部分车型"
                   : "Show fewer models"
                 : isCn
-                ? `展开其余 ${remainingDesktopCount} 款车型（Arrizo 5、Chery Q）`
-                : `Show ${remainingDesktopCount} more models (Arrizo 5, Chery Q)`}
+                ? `展开其余 ${remainingDesktopCount} 款车型（${remainingDesktopNamesCn}）`
+                : `Show ${remainingDesktopCount} more models (${remainingDesktopNamesEn})`}
             </button>
           </div>
         ) : null}

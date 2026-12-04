@@ -16,6 +16,8 @@ const VEHICLE_ALIASES = [
   ["l9", "li l9 ultra"],
   ["qq3", "chery q"],
   ["q3", "chery q"],
+  ["tiggov", "tiggo v"],
+  ["t1tp", "tiggo v"],
   ["皮卡", "himla"],
 ];
 
@@ -139,7 +141,7 @@ export default function FilterableVehicleMaterials({
             value={query}
             onChange={setQuery}
             onClear={() => setQuery("")}
-            placeholder={isCn ? "输入 Tiggo 7、Himla 或 iCAUR…" : "Tiggo 7, Himla, iCAUR…"}
+            placeholder={isCn ? "输入 Tiggo V、Tiggo 7、Himla 或 iCAUR…" : "Tiggo V, Tiggo 7, Himla, iCAUR…"}
             resultCount={filteredVehicles.length}
             totalCount={vehicles.length}
           />
@@ -184,7 +186,7 @@ export default function FilterableVehicleMaterials({
                 aria-label={isCn ? "搜索车型" : "Filter models"}
                 value={query}
                 onChange={event => setQuery(event.target.value)}
-                placeholder={isCn ? "筛选 Tiggo 7、Himla、iCAUR…" : "Filter Tiggo 7, Himla, iCAUR…"}
+                placeholder={isCn ? "筛选 Tiggo V、Tiggo 7、Himla…" : "Filter Tiggo V, Tiggo 7, Himla…"}
               />
             </div>
           ) : null}
@@ -215,7 +217,19 @@ export default function FilterableVehicleMaterials({
               const resolvedAssets = collapseVehicleAssets(vehicle.items, vehicle.vehicle);
               const firstAsset = resolvedAssets[0];
               const summaryText = firstAsset
-                ? `${firstAsset.policy === "customer_file" ? (isCn ? "单文件" : "Single File") : (isCn ? "完整资料包" : "Drive Pack")}${vehicle.lastUpdated ? (isCn ? `，更新于 ${vehicle.lastUpdated}` : `, updated ${vehicle.lastUpdated}`) : ""}`
+                ? `${
+                    resolvedAssets.length > 1
+                      ? isCn
+                        ? `${resolvedAssets.length} 项资料`
+                        : `${resolvedAssets.length} Assets`
+                      : firstAsset.policy === "customer_file"
+                      ? isCn
+                        ? "单文件"
+                        : "Single File"
+                      : isCn
+                      ? "完整资料包"
+                      : "Drive Pack"
+                  }${vehicle.lastUpdated ? (isCn ? `，更新于 ${vehicle.lastUpdated}` : `, updated ${vehicle.lastUpdated}`) : ""}`
                 : isCn
                 ? "资料整理中"
                 : "Coming Soon";

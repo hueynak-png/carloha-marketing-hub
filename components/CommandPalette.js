@@ -14,6 +14,8 @@ const SEARCH_ALIASES = [
   ["l9", "li l9 ultra"],
   ["qq3", "chery q"],
   ["q3", "chery q"],
+  ["tiggov", "tiggo v"],
+  ["t1tp", "tiggo v"],
   ["皮卡", "himla"],
   ["邀请函", "vip invitation"],
   ["宣传单", "brochure studio"],

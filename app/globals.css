@@ -2705,6 +2705,16 @@ html[data-lang="CN"] .guidelinesGrid.cn {
   object-position: center;
 }
 
+.vehicleStageWhite img.vehicleImgCompact {
+  transform: scale(0.8);
+  transform-origin: center 56%;
+}
+
+.vehicleStageWhite img.vehicleImgCompactSedan {
+  transform: scale(0.82);
+  transform-origin: center 56%;
+}
+
 .vehicleStageFull {
   background: #F2F3F5;
 }

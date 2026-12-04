@@ -3,7 +3,7 @@ import FilterableVehicleMaterials from "../../components/FilterableVehicleMateri
 import { getVehicleMaterials, groupByVehicle } from "../../lib/data";
 
 export const metadata = {
-  title: "Chery Hub — Tiggo 9, Tiggo 7, Himla & Vehicle Materials",
+  title: "Chery Hub — Tiggo 9, Tiggo V, Tiggo 8 Pro, Himla & Vehicle Materials",
   description:
     "Browse Chery Nigeria and iCAUR vehicle marketing materials: specification sheets, brochures, photos, videos, and sales training assets.",
 };
@@ -30,10 +30,10 @@ export default async function CheryHubPage() {
           </h1>
           <p>
             <span className="en">
-              Tiggo 9, Tiggo 9 2WD, Tiggo 7 NEW, Himla, Tiggo 4, Tiggo 8 Pro, Arrizo 5, Chery Q &amp; iCAUR V23.
+              Tiggo 9, Tiggo 9 2WD, Tiggo V, Tiggo 8 Pro, Chery Q, Tiggo 4, Himla, Tiggo 2 Pro, Arrizo 5, iCAUR V23 &amp; Tiggo 7 NEW.
             </span>
             <span className="cn">
-              涵盖 Tiggo 9、Tiggo 9 2WD、Tiggo 7 NEW、Himla、Tiggo 4、Tiggo 8 Pro、Arrizo 5、Chery Q 与 iCAUR V23。
+              涵盖 Tiggo 9、Tiggo 9 2WD、Tiggo V、Tiggo 8 Pro、Chery Q、Tiggo 4、Himla、Tiggo 2 Pro、Arrizo 5、iCAUR V23 与 Tiggo 7 NEW。
             </span>
           </p>
         </div>

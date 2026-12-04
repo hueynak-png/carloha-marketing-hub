@@ -72,6 +72,19 @@ test("normalizeGeneralMaterials warns when ready rows are missing links", () => 
 test("slugify creates stable slugs", () => {
   assert.equal(slugify("Chery Q"), "chery-q");
   assert.equal(slugify("iCAUR V23"), "icaur-v23");
+  assert.equal(slugify("Tiggo V"), "tiggo-v");
+});
+
+test("normalizeVehicleMaterials normalizes TIGGOV alias and assigns default image", () => {
+  const { cleaned, warnings } = normalizeVehicleMaterials([
+    { Vehicle: "TIGGOV", "Material Type": "Specification Sheet", "Google Drive Link": "https://docs.google.com/spreadsheets/d/example/preview" },
+  ]);
+
+  assert.equal(cleaned.length, 1);
+  assert.equal(cleaned[0].Vehicle, "Tiggo V");
+  assert.equal(cleaned[0].Brand, "Chery");
+  assert.equal(cleaned[0]["Vehicle Image"], "/vehicles/tiggo-v.png");
+  assert.equal(warnings.length, 0);
 });
 
 test("seedVehicleMaterials covers Tiggo 7, Tiggo 9 2WD, and Chery Q with valid ready links", () => {
@@ -99,6 +112,30 @@ test("seedVehicleMaterials covers Tiggo 7, Tiggo 9 2WD, and Chery Q with valid r
   assert.equal(cheryQTraining?.Status, "Ready");
   assert.match(cheryQPhotos["Google Drive Link"], /^https:\/\/drive\.google\.com\//);
   assert.match(cheryQTraining["Google Drive Link"], /^https:\/\/drive\.google\.com\//);
+
+  const tiggoVSpec = seedVehicleMaterials.find(
+    row => row.Vehicle === "Tiggo V" && row["Material Type"] === "Specification Sheet"
+  );
+  const tiggoVBrochure = seedVehicleMaterials.find(
+    row => row.Vehicle === "Tiggo V" && row["Material Type"] === "Brochures"
+  );
+  const tiggoVPhotos = seedVehicleMaterials.find(
+    row => row.Vehicle === "Tiggo V" && row["Material Type"] === "Official Photos"
+  );
+  const tiggoVTraining = seedVehicleMaterials.find(
+    row => row.Vehicle === "Tiggo V" && row["Material Type"] === "Training Materials"
+  );
+  assert.equal(tiggoVSpec?.Status, "Ready");
+  assert.equal(tiggoVSpec?.["Vehicle Image"], "/vehicles/tiggo-v.png");
+  assert.match(tiggoVSpec["Google Drive Link"], /^https:\/\/docs\.google\.com\/spreadsheets\/d\/1vm8Pd1-LXMUOdBcEsxoOyGAa3d2cVbwL\/preview$/);
+  assert.match(tiggoVSpec["CN Google Drive Link"], /^https:\/\/docs\.google\.com\/spreadsheets\/d\/1A5-CssjiALU5HYCWhd_ZWlqysPZl_TVk\/preview$/);
+  assert.equal(tiggoVBrochure?.Status, "Ready");
+  assert.match(tiggoVBrochure["Google Drive Link"], /^https:\/\/drive\.google\.com\/file\/d\/1WfCnwXqWKZGnvJpEDBbza0n-JpRi8o9e\/view/);
+  assert.match(tiggoVBrochure["CN Google Drive Link"], /^https:\/\/drive\.google\.com\/file\/d\/1UUo8UeQRf9ElhIo4EZbmsyihgXSjwcca\/view/);
+  assert.equal(tiggoVPhotos?.Status, "Ready");
+  assert.match(tiggoVPhotos["Google Drive Link"], /^https:\/\/drive\.google\.com\/drive\/folders\/1H6qf_-4fpcbhV90bN3lQnaDwRLlzrS03/);
+  assert.equal(tiggoVTraining?.Status, "Ready");
+  assert.match(tiggoVTraining["Google Drive Link"], /^https:\/\/drive\.google\.com\/file\/d\/1mpcL7sPAs1LDiZxUU3TfQ3E-VPIdxg5v\/view/);
 
   const invalidReadyRows = seedVehicleMaterials.filter(
     row => row.Status === "Ready" && (!row["Google Drive Link"] || row["Google Drive Link"] === "Coming Soon")

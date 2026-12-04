@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 const SITE_PAGES = [
   { href: "/", titleEn: "Home", titleCn: "首页", keywords: "home overview dashboard 首页 三大品牌" },
   { href: "/carloha", titleEn: "Carloha Hub — Brand & General Assets", titleCn: "卡洛哈专区 — 品牌与通用资料", keywords: "carloha brand logo showroom events holiday pr general 卡洛哈 品牌 展厅" },
-  { href: "/chery", titleEn: "Chery Hub — Tiggo & Vehicle Lineup", titleCn: "奇瑞专区 — 全系车型资料", keywords: "chery icaur tiggo himla arrizo vehicle 奇瑞 车型" },
+  { href: "/chery", titleEn: "Chery Hub — Tiggo & Vehicle Lineup", titleCn: "奇瑞专区 — 全系车型资料", keywords: "chery icaur tiggo tiggo v tiggov t1tp himla arrizo vehicle 奇瑞 车型" },
   { href: "/liauto", titleEn: "Li Auto Nigeria Flagship Hub", titleCn: "理想汽车尼日利亚旗舰专区", keywords: "li auto l6 l9 erev 理想汽车 旗舰" },
   { href: "/saved", titleEn: "Recent & Saved Assets", titleCn: "最近与收藏", keywords: "saved favorites recent 收藏 最近 转发" },
   { href: "/vehicles", titleEn: "All Vehicle Materials", titleCn: "全部车型资料", keywords: "vehicles chery icaur li auto 全部车型" },
