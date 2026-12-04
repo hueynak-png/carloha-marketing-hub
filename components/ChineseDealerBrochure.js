@@ -611,7 +611,7 @@ function mergeSavedDraft(raw) {
               return {
                 ...def,
                 src: sanitizedSrc,
-                ...(sanitizedSrc !== def.src ? { shiftY: 0, fit: "cover" } : {}),
+                ...(sanitizedSrc !== def.src ? { scale: 1, shiftX: 0, shiftY: 0, fit: "cover" } : {}),
               };
             })
         : [];
@@ -720,10 +720,14 @@ function mergeSavedDraft(raw) {
         specs: mergeLocalized(savedItem.specs, def.specs),
         price: mergeLocalized(savedItem.price, def.price),
         promoPrice: mergeLocalized(savedItem.promoPrice, def.promoPrice),
-        image: {
-          ...def.image,
-          src: sanitizeImageSrc(savedItem.image?.src, def.image.src),
-        },
+        image: (() => {
+          const sanitizedSrc = sanitizeImageSrc(savedItem.image?.src, def.image.src);
+          return {
+            ...def.image,
+            src: sanitizedSrc,
+            ...(sanitizedSrc !== def.image.src ? { scale: 1, shiftX: 0, shiftY: 0 } : {}),
+          };
+        })(),
       });
     }
 
@@ -869,6 +873,8 @@ function ImageSlot({
   onReplace,
   draggable = true,
   fit = "cover",
+  imageScale = 1,
+  imageShiftX = 0,
   imageShiftY = 0,
   ui,
 }) {
@@ -932,27 +938,29 @@ function ImageSlot({
 
     const slotAspect = slotSize.width / slotSize.height;
     const imageAspect = imageSize.width / imageSize.height;
+    const safeScale = Number.isFinite(imageScale) && imageScale > 0 ? imageScale : 1;
+    const pct = `${+(safeScale * 100).toFixed(2)}%`;
 
     let baseStyle;
 
     if (fit === "contain") {
       baseStyle = imageAspect > slotAspect
-        ? { width: "100%", height: "auto" }
-        : { width: "auto", height: "100%" };
+        ? { width: pct, height: "auto" }
+        : { width: "auto", height: pct };
     } else {
       baseStyle = imageAspect > slotAspect
-        ? { width: "auto", height: "100%" }
-        : { width: "100%", height: "auto" };
+        ? { width: "auto", height: pct }
+        : { width: pct, height: "auto" };
     }
 
-    if (imageShiftY !== 0) {
-      const yPercent = -50 - imageShiftY * 100;
-      const scale = 1 + imageShiftY * 2.2;
-      return { ...baseStyle, transform: `translate(-50%, ${yPercent}%) scale(${scale})` };
+    if (imageShiftX !== 0 || imageShiftY !== 0) {
+      const xPercent = +(-50 - imageShiftX * 100).toFixed(2);
+      const yPercent = +(-50 - imageShiftY * 100).toFixed(2);
+      return { ...baseStyle, transform: `translate(${xPercent}%, ${yPercent}%)` };
     }
 
     return baseStyle;
-  }, [fit, imageSize, slotSize, imageShiftY]);
+  }, [fit, imageSize, slotSize, imageScale, imageShiftX, imageShiftY]);
 
   function handleFileChange(event) {
     const file = event.target.files?.[0];
@@ -1173,6 +1181,9 @@ function PromotionTemplate({
               onReplace={onReplaceImage}
               draggable={false}
               fit="contain"
+              imageScale={vehicle.image.scale ?? 1}
+              imageShiftX={vehicle.image.shiftX ?? 0}
+              imageShiftY={vehicle.image.shiftY ?? 0}
               ui={ui}
             />
 
@@ -1923,7 +1934,7 @@ export default function ChineseDealerBrochure() {
     updateCurrentVehicle(vehicle => ({
       ...vehicle,
       images: vehicle.images.map(image => (
-        image.id === imageId ? { ...image, src, shiftY: 0, fit: "cover" } : image
+        image.id === imageId ? { ...image, src, scale: 1, shiftX: 0, shiftY: 0, fit: "cover" } : image
       )),
     }));
   }
@@ -1942,7 +1953,7 @@ export default function ChineseDealerBrochure() {
       ...current,
       vehicles: current.vehicles.map(vehicle => (
         vehicle.image.id === imageId
-          ? { ...vehicle, image: { ...vehicle.image, src } }
+          ? { ...vehicle, image: { ...vehicle.image, src, scale: 1, shiftX: 0, shiftY: 0 } }
           : vehicle
       )),
     }));
@@ -2937,6 +2948,8 @@ export default function ChineseDealerBrochure() {
                       <ImageSlot
                         image={heroImage}
                         fit={heroImage.fit ?? "cover"}
+                        imageScale={heroImage.scale ?? 1}
+                        imageShiftX={heroImage.shiftX ?? 0}
                         imageShiftY={heroImage.shiftY ?? 0}
                         className={styles.warmHeroSlot}
                         dragIndex={0}
@@ -3001,6 +3014,8 @@ export default function ChineseDealerBrochure() {
                             key={image.id}
                             image={image}
                             fit={image.fit ?? "cover"}
+                            imageScale={image.scale ?? 1}
+                            imageShiftX={image.shiftX ?? 0}
                             imageShiftY={image.shiftY ?? 0}
                             className={styles.warmGallerySlot}
                             dragIndex={imageIndex}
@@ -3082,6 +3097,8 @@ export default function ChineseDealerBrochure() {
                       <ImageSlot
                         image={heroImage}
                         fit={heroImage.fit ?? "cover"}
+                        imageScale={heroImage.scale ?? 1}
+                        imageShiftX={heroImage.shiftX ?? 0}
                         imageShiftY={heroImage.shiftY ?? 0}
                         className={styles.appleHeroSlot}
                         dragIndex={0}
@@ -3146,6 +3163,8 @@ export default function ChineseDealerBrochure() {
                             key={image.id}
                             image={image}
                             fit={image.fit ?? "cover"}
+                            imageScale={image.scale ?? 1}
+                            imageShiftX={image.shiftX ?? 0}
                             imageShiftY={image.shiftY ?? 0}
                             className={styles.applePhotoSlot}
                             dragIndex={imageIndex}

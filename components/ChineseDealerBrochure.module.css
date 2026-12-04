@@ -2122,12 +2122,6 @@
   object-fit: initial;
 }
 
-/* Arrizo5 car fills more of its image frame than other vehicles —
-   scale it down visually so the perceived size matches siblings */
-.promotionVehicle[data-vehicle-id="promo-arrizo5"] .imageCanvas {
-  transform: translate(-50%, -50%) scale(0.84);
-}
-
 .promotionSpecs {
   display: block;
   margin-bottom: 8px;
