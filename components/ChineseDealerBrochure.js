@@ -77,10 +77,20 @@ const studioCopy = {
     copyError: "当前浏览器不支持直接复制图片，请改用“导出图片”。",
     printPdf: "打印 / 矢量 PDF",
     exportPng: "导出图片 (PNG)",
+    exportPngShort: "导出 PNG",
+    exportPngTooltip: "导出高清 PNG 图片，适合微信 / WhatsApp 直接发送",
     preparingPng: "正在生成图片...",
     downloadPdf: "导出 PDF",
+    downloadPdfTooltip: "直接生成并下载 PDF 文件，方便转发存档",
     preparingPdf: "正在生成 PDF...",
     zoomFit: "适应屏幕",
+    zoomFitPage: "整页",
+    zoomFitWidth: "适宽",
+    toastPdfDone: "PDF 已开始下载",
+    toastPngDone: "PNG 图片已开始下载",
+    toastCopyDone: "已复制高清图片到剪贴板",
+    toastPrintDone: "已打开打印 / 矢量 PDF 面板",
+    toastUndoDone: "已撤销上一步修改",
     showContactBarLabel: "显示底部顾问联系方式栏",
     setAsMain: "设为主图",
     movePrev: "前移",
@@ -142,12 +152,13 @@ const studioCopy = {
     moveUp: "上移",
     moveDown: "下移",
     instructionsTitle: "使用说明",
+    instructionsSummary: "使用说明与快捷键",
     helpBadge: "提示",
     instructions: [
       "点击画布文字即可直接编辑",
       "单车模板支持拖动图片调整位置",
       "点击图片区域可上传/替换本地 4K 实拍图",
-      "修改会自动保存在本机，点“恢复默认”可重置模板",
+      "修改会自动保存在本机，Ctrl / Cmd + Z 可快速撤销",
     ],
     workspaceEyebrow: "画布工作区",
     previewTitle: "实时预览",
@@ -207,10 +218,20 @@ const studioCopy = {
     copyError: "Clipboard image copy is not supported here. Please use Export PNG.",
     printPdf: "Print / Vector PDF",
     exportPng: "Export PNG",
+    exportPngShort: "Export PNG",
+    exportPngTooltip: "Download high-res PNG for WhatsApp & WeChat sharing",
     preparingPng: "Preparing PNG...",
     downloadPdf: "Download PDF",
+    downloadPdfTooltip: "Generate and download a ready-to-share PDF file",
     preparingPdf: "Preparing PDF...",
     zoomFit: "Fit",
+    zoomFitPage: "Fit page",
+    zoomFitWidth: "Fit width",
+    toastPdfDone: "PDF download started",
+    toastPngDone: "PNG download started",
+    toastCopyDone: "Copied image to clipboard",
+    toastPrintDone: "Opened print / vector PDF dialog",
+    toastUndoDone: "Undid last change",
     showContactBarLabel: "Show advisor contact bar",
     setAsMain: "Set main",
     movePrev: "Move earlier",
@@ -272,12 +293,13 @@ const studioCopy = {
     moveUp: "Move up",
     moveDown: "Move down",
     instructionsTitle: "Instructions",
+    instructionsSummary: "Tips & shortcuts",
     helpBadge: "Help",
     instructions: [
       "Click text on the canvas to edit",
       "Drag images to reorder in Standard Brochure",
       "Click any image slot to upload 4K photos",
-      "Edits auto-save locally; use Reset defaults to restore",
+      "Auto-saves locally; press Ctrl / Cmd + Z to undo",
     ],
     workspaceEyebrow: "Canvas workspace",
     previewTitle: "Preview",
@@ -1476,13 +1498,18 @@ export default function ChineseDealerBrochure() {
   const [pendingShare, setPendingShare] = useState(null);
   const [draggedImageIndex, setDraggedImageIndex] = useState(null);
   const [dropTargetIndex, setDropTargetIndex] = useState(null);
-  const [zoomMode, setZoomMode] = useState("fit");
+  const [zoomMode, setZoomMode] = useState("fitPage");
   const [railWidth, setRailWidth] = useState(0);
+  const [railHeight, setRailHeight] = useState(0);
   const [mobileSettingsOpen, setMobileSettingsOpen] = useState(false);
   const [mobileExportOpen, setMobileExportOpen] = useState(false);
+  const [desktopMoreOpen, setDesktopMoreOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState(null);
   const hasLoadedDraftRef = useRef(false);
   const brochureRef = useRef(null);
   const previewRailRef = useRef(null);
+  const desktopMoreRef = useRef(null);
+  const undoHandlerRef = useRef(null);
 
   const ui = studioCopy[brochureLanguage] || studioCopy.CN;
   const isExporting = exportFormat !== null;
@@ -1587,20 +1614,21 @@ export default function ChineseDealerBrochure() {
     const railElement = previewRailRef.current;
     if (!railElement) return undefined;
 
-    function updateRailWidth() {
+    function updateRailSize() {
       setRailWidth(railElement.clientWidth || 0);
+      setRailHeight(railElement.clientHeight || 0);
     }
 
-    updateRailWidth();
+    updateRailSize();
 
     if (typeof ResizeObserver !== "undefined") {
-      const observer = new ResizeObserver(updateRailWidth);
+      const observer = new ResizeObserver(updateRailSize);
       observer.observe(railElement);
       return () => observer.disconnect();
     }
 
-    window.addEventListener("resize", updateRailWidth);
-    return () => window.removeEventListener("resize", updateRailWidth);
+    window.addEventListener("resize", updateRailSize);
+    return () => window.removeEventListener("resize", updateRailSize);
   }, []);
 
   useEffect(() => {
@@ -1608,6 +1636,60 @@ export default function ChineseDealerBrochure() {
     const timer = window.setTimeout(() => setCopySuccess(false), 2600);
     return () => window.clearTimeout(timer);
   }, [copySuccess]);
+
+  useEffect(() => {
+    if (!toastMessage) return undefined;
+    const timer = window.setTimeout(() => setToastMessage(null), 2800);
+    return () => window.clearTimeout(timer);
+  }, [toastMessage]);
+
+  useEffect(() => {
+    if (!desktopMoreOpen) return undefined;
+
+    function handlePointerDown(event) {
+      if (desktopMoreRef.current && !desktopMoreRef.current.contains(event.target)) {
+        setDesktopMoreOpen(false);
+      }
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setDesktopMoreOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [desktopMoreOpen]);
+
+  useEffect(() => {
+    function handleUndoShortcut(event) {
+      if (!(event.metaKey || event.ctrlKey) || event.shiftKey || event.altKey) return;
+      if (event.key.toLowerCase() !== "z") return;
+
+      const target = event.target;
+      const tagName = target?.tagName?.toLowerCase();
+      if (
+        target?.isContentEditable ||
+        tagName === "input" ||
+        tagName === "textarea" ||
+        tagName === "select"
+      ) {
+        return;
+      }
+
+      if (undoHandlerRef.current?.(true)) {
+        event.preventDefault();
+      }
+    }
+
+    window.addEventListener("keydown", handleUndoShortcut);
+    return () => window.removeEventListener("keydown", handleUndoShortcut);
+  }, []);
 
   useEffect(() => {
     setExportError(null);
@@ -1685,8 +1767,8 @@ export default function ChineseDealerBrochure() {
     ]);
   }
 
-  function handleUndo() {
-    if (!undoStack.length) return;
+  function handleUndo(showToast = false) {
+    if (!undoStack.length) return false;
     const previous = undoStack[undoStack.length - 1];
     setUndoStack(current => current.slice(0, -1));
     setVehicleStateById(previous.vehicleStateById);
@@ -1696,7 +1778,13 @@ export default function ChineseDealerBrochure() {
     }
     setVipInvitation(previous.vipInvitation);
     setPromotionBrochure(previous.promotionBrochure);
+    if (showToast) {
+      setToastMessage(ui.toastUndoDone);
+    }
+    return true;
   }
+
+  undoHandlerRef.current = handleUndo;
 
   function handleResetDefaults() {
     if (typeof window !== "undefined" && !window.confirm(ui.resetConfirm)) return;
@@ -2056,6 +2144,7 @@ export default function ChineseDealerBrochure() {
       }
 
       pdf.save(fileName);
+      setToastMessage(ui.toastPdfDone);
     } catch (error) {
       console.error("Brochure PDF export failed:", error);
       setExportError(ui.exportError);
@@ -2100,6 +2189,7 @@ export default function ChineseDealerBrochure() {
       }
 
       downloadBlob(blob, fileName);
+      setToastMessage(ui.toastPngDone);
     } catch (error) {
       console.error("Brochure PNG export failed:", error);
       setExportError(ui.exportError);
@@ -2135,6 +2225,7 @@ export default function ChineseDealerBrochure() {
 
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
       setCopySuccess(true);
+      setToastMessage(ui.toastCopyDone);
       trackBrochureExport({
         templateId,
         theme: visualTheme,
@@ -2165,16 +2256,34 @@ export default function ChineseDealerBrochure() {
       format: "print",
       language: brochureLanguage,
     });
+    setToastMessage(ui.toastPrintDone);
     window.print();
   }
 
   const showWarrantyTagline = currentVehicle.showWarrantyTagline !== false;
   const canvasBaseWidth = isVipInvitation ? 559 : 794;
   const canvasBaseHeight = isVipInvitation ? 794 : isPromotionList ? promoHeightPx : 1123;
-  const fitScale = railWidth > 0
-    ? Math.min(1, Math.max(0.32, (railWidth - (railWidth < 500 ? 16 : 36)) / canvasBaseWidth))
+  const isCompactRail = railWidth > 0 && railWidth <= 560;
+  const fitWidthScale = railWidth > 0
+    ? Math.min(1, Math.max(0.32, (railWidth - (isCompactRail ? 16 : 56)) / canvasBaseWidth))
     : 1;
-  const activeScale = isExporting ? 1 : zoomMode === "fit" ? fitScale : zoomMode;
+  const fitPageScale = railWidth > 0 && railHeight > 0 && !isCompactRail
+    ? Math.min(
+        1,
+        Math.max(
+          0.32,
+          Math.min((railWidth - 56) / canvasBaseWidth, (railHeight - 48) / canvasBaseHeight)
+        )
+      )
+    : fitWidthScale;
+  const activeScale = isExporting
+    ? 1
+    : zoomMode === "fitPage"
+      ? fitPageScale
+      : zoomMode === "fitWidth"
+        ? fitWidthScale
+        : zoomMode;
+  const scalePercentLabel = `${Math.round(activeScale * 100)}%`;
   const pageShellClass = `${styles.pageShell} ${isPromotionList ? styles.promotionPageShell : ""} ${isVipInvitation ? styles.vipPageShell : ""} ${isExporting ? styles.exportingShell : ""}`;
   const pageShellStyle = {
     width: `${Math.round(canvasBaseWidth * activeScale)}px`,
@@ -2200,40 +2309,113 @@ export default function ChineseDealerBrochure() {
             <span className={styles.backLabelMobile}>{ui.mobileBackShort}</span>
           </Link>
           <div className={styles.appBarTitles}>
-            <p className={styles.productLabel}>{ui.productLabel}</p>
             <h1>{ui.studioTitle}</h1>
-            <p className={styles.studioSubtitleText}>{ui.studioSubtitle}</p>
           </div>
         </div>
+
+        <div className={styles.desktopToolbarCenter}>
+          <div className={styles.zoomControls} role="group" aria-label="Preview zoom">
+            <button
+              type="button"
+              className={zoomMode === "fitPage" ? styles.zoomButtonActive : ""}
+              onClick={() => setZoomMode("fitPage")}
+            >
+              {ui.zoomFitPage}
+            </button>
+            <button
+              type="button"
+              className={zoomMode === "fitWidth" ? styles.zoomButtonActive : ""}
+              onClick={() => setZoomMode("fitWidth")}
+            >
+              {ui.zoomFitWidth}
+            </button>
+            <button
+              type="button"
+              className={zoomMode === 0.75 ? styles.zoomButtonActive : ""}
+              onClick={() => setZoomMode(0.75)}
+            >
+              75%
+            </button>
+            <button
+              type="button"
+              className={zoomMode === 1 ? styles.zoomButtonActive : ""}
+              onClick={() => setZoomMode(1)}
+            >
+              100%
+            </button>
+          </div>
+          <span className={styles.toolbarScaleTag} aria-live="polite">{scalePercentLabel}</span>
+          <span className={styles.toolbarSep} aria-hidden="true" />
+          <span className={styles.toolbarDimTag}>{dimensionLabel}</span>
+        </div>
+
         <div className={styles.appBarActions}>
           <button
             className={`${styles.secondaryActionButton} ${styles.desktopExportAction}`}
             type="button"
-            onClick={() => copyImageToClipboard(false)}
-            disabled={isExporting}
-          >
-            {exportFormat === "copy"
-              ? ui.copyingImage
-              : copySuccess
-                ? ui.copiedImage
-                : ui.copyImage}
-          </button>
-          <button
-            className={`${styles.secondaryActionButton} ${styles.desktopExportAction}`}
-            type="button"
-            onClick={() => handlePrint(false)}
-            disabled={isExporting}
-          >
-            {ui.printPdf}
-          </button>
-          <button
-            className={`${styles.secondaryActionButton} ${styles.desktopExportAction}`}
-            type="button"
+            title={ui.exportPngTooltip}
             onClick={() => downloadPng(false)}
             disabled={isExporting}
           >
-            {exportFormat === "png" ? ui.preparingPng : ui.exportPng}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
+            </svg>
+            <span>{exportFormat === "png" ? ui.preparingPng : ui.exportPngShort}</span>
           </button>
+
+          <div className={styles.desktopMoreMenuWrap} ref={desktopMoreRef}>
+            <button
+              className={`${styles.secondaryActionButton} ${styles.desktopMoreBtn}`}
+              type="button"
+              aria-label={ui.mobileMoreExportAria}
+              aria-haspopup="menu"
+              aria-expanded={desktopMoreOpen}
+              onClick={() => setDesktopMoreOpen(current => !current)}
+              disabled={isExporting}
+            >
+              <span>{ui.mobileMoreExport}</span>
+              <span className={styles.caretGlyph} aria-hidden="true">▾</span>
+            </button>
+            {desktopMoreOpen ? (
+              <div className={styles.desktopMoreMenu} role="menu">
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={styles.desktopMoreMenuItem}
+                  disabled={isExporting}
+                  onClick={() => {
+                    setDesktopMoreOpen(false);
+                    copyImageToClipboard(false);
+                  }}
+                >
+                  <strong>
+                    {exportFormat === "copy"
+                      ? ui.copyingImage
+                      : copySuccess
+                        ? ui.copiedImage
+                        : ui.copyImage}
+                  </strong>
+                  <span>{ui.mobileCopyImageDesc}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={styles.desktopMoreMenuItem}
+                  disabled={isExporting}
+                  onClick={() => {
+                    setDesktopMoreOpen(false);
+                    handlePrint(false);
+                  }}
+                >
+                  <strong>{ui.printPdf}</strong>
+                  <span>{ui.mobilePrintPdfDesc}</span>
+                </button>
+              </div>
+            ) : null}
+          </div>
+
           <button
             className={styles.mobileExportMenuBtn}
             type="button"
@@ -2247,13 +2429,20 @@ export default function ChineseDealerBrochure() {
           >
             {ui.mobileMoreExport} ▾
           </button>
+
           <button
             className={styles.downloadButton}
             type="button"
+            title={ui.downloadPdfTooltip}
             onClick={() => downloadPdf(false)}
             disabled={isExporting}
           >
-            {exportFormat === "pdf" ? ui.preparingPdf : ui.downloadPdf}
+            <svg className={styles.desktopBtnIcon} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>{exportFormat === "pdf" ? ui.preparingPdf : ui.downloadPdf}</span>
           </button>
         </div>
       </header>
@@ -2399,7 +2588,7 @@ export default function ChineseDealerBrochure() {
       <div className={styles.workspace}>
         <aside
           className={`${styles.settingsPanel} ${mobileSettingsOpen ? styles.settingsPanelMobileOpen : ""}`}
-          aria-labelledby="brochureSettingsTitle"
+          aria-label={ui.settingsTitle}
         >
           <div className={styles.mobileSheetHeader}>
             <span className={styles.mobileSheetGrabber} aria-hidden="true" />
@@ -2415,22 +2604,12 @@ export default function ChineseDealerBrochure() {
             </div>
           </div>
 
-          <div className={styles.settingsHeader}>
-            <p className={styles.panelEyebrow}>{ui.setupEyebrow}</p>
-            <h2 id="brochureSettingsTitle">{ui.settingsTitle}</h2>
-            <p className={styles.settingsIntro}>{ui.settingsIntro}</p>
-          </div>
-
           <section
-            className={`${styles.settingsSection} ${!isSingleVehicle ? styles.mobileHideInSheet : ""}`}
+            className={`${styles.settingsSection} ${styles.settingsSectionFirst} ${!isSingleVehicle ? styles.mobileHideInSheet : ""}`}
             aria-labelledby="brochureBasicsTitle"
           >
             <div className={`${styles.sectionHeading} ${styles.mobileHideInSheet}`}>
-              <div>
-                <h3 id="brochureBasicsTitle">{ui.basicsTitle}</h3>
-                <p>{ui.basicsDesc}</p>
-              </div>
-              <span aria-hidden="true">01</span>
+              <h3 id="brochureBasicsTitle">{ui.basicsTitle}</h3>
             </div>
 
             <div className={styles.settingsFields}>
@@ -2558,31 +2737,20 @@ export default function ChineseDealerBrochure() {
 
           <section className={`${styles.settingsSection} ${styles.editSection}`} aria-labelledby="brochureEditTitle">
             <div className={styles.sectionHeading}>
-              <div>
-                <h3 id="brochureEditTitle">{ui.editTitle}</h3>
-                <p>{ui.editDesc}</p>
-              </div>
-              <span aria-hidden="true">02</span>
-            </div>
-
-            <div className={styles.activeCanvas} aria-live="polite">
-              <span className={styles.statusDot} aria-hidden="true" />
-              <div>
-                <small>{ui.activeCanvas}</small>
-                <strong>{activeCanvasLabel}</strong>
-                <span>{templateLabel}</span>
-              </div>
+              <h3 id="brochureEditTitle">{ui.editTitle}</h3>
+              <span className={`${styles.draftStatusInline} ${hasSavedDraft ? styles.draftStatusSaved : ""}`}>
+                <i aria-hidden="true" />
+                {hasSavedDraft ? ui.draftSaved : ui.draftReady}
+              </span>
             </div>
 
             <div className={styles.draftRow}>
-              <span className={styles.draftBadge}>
-                {hasSavedDraft ? ui.draftSaved : ui.draftReady}
-              </span>
               <div className={styles.historyActions}>
                 <button
                   type="button"
-                  onClick={handleUndo}
+                  onClick={() => handleUndo(true)}
                   disabled={!undoStack.length}
+                  title="Ctrl / Cmd + Z"
                 >
                   {ui.undo}
                 </button>
@@ -2599,14 +2767,10 @@ export default function ChineseDealerBrochure() {
           {isPromotionList ? (
             <section className={styles.settingsSection} aria-labelledby="promoVehicleManagerTitle">
               <div className={styles.sectionHeading}>
-                <div>
-                  <h3 id="promoVehicleManagerTitle">{ui.promoVehiclesTitle}</h3>
-                  <p>{ui.promoVehiclesDesc}</p>
-                </div>
-                <span aria-hidden="true">03</span>
-              </div>
-              <div className={styles.promoManagerMeta}>
-                <span>{ui.visibleCount(visiblePromoVehicles.length, promotionBrochure.vehicles.length)}</span>
+                <h3 id="promoVehicleManagerTitle">{ui.promoVehiclesTitle}</h3>
+                <span className={styles.promoCountBadge}>
+                  {ui.visibleCount(visiblePromoVehicles.length, promotionBrochure.vehicles.length)}
+                </span>
               </div>
               <ul className={styles.promoVehicleManager}>
                 {promotionBrochure.vehicles.map((vehicle, index) => {
@@ -2648,22 +2812,17 @@ export default function ChineseDealerBrochure() {
             </section>
           ) : null}
 
-          <section className={styles.instructions} aria-labelledby="brochureInstructionsTitle">
-            <div className={styles.instructionsHeading}>
-              <h3 id="brochureInstructionsTitle">{ui.instructionsTitle}</h3>
-              <span>{ui.helpBadge}</span>
-            </div>
+          <details className={styles.instructionsDetails}>
+            <summary>{ui.instructionsSummary}</summary>
             <ul>
               {ui.instructions.map(instruction => <li key={instruction}>{instruction}</li>)}
             </ul>
-          </section>
+          </details>
         </aside>
 
-        <section className={styles.previewPanel} aria-labelledby="brochurePreviewTitle">
+        <section className={styles.previewPanel} aria-label={ui.previewTitle}>
           <div className={styles.previewHeader}>
             <div>
-              <p className={styles.panelEyebrow}>{ui.workspaceEyebrow}</p>
-              <h2 id="brochurePreviewTitle">{ui.previewTitle}</h2>
               <p className={styles.previewDescription}>{ui.previewDesc}</p>
             </div>
             <div className={styles.previewMeta}>
@@ -2671,7 +2830,7 @@ export default function ChineseDealerBrochure() {
                 <button
                   type="button"
                   className={styles.mobileInlineUndo}
-                  onClick={handleUndo}
+                  onClick={() => handleUndo(true)}
                 >
                   {ui.mobileUndoShort}
                 </button>
@@ -2679,8 +2838,8 @@ export default function ChineseDealerBrochure() {
               <div className={styles.zoomControls} role="group" aria-label="Preview zoom">
                 <button
                   type="button"
-                  className={zoomMode === "fit" ? styles.zoomButtonActive : ""}
-                  onClick={() => setZoomMode("fit")}
+                  className={zoomMode === "fitPage" || zoomMode === "fitWidth" ? styles.zoomButtonActive : ""}
+                  onClick={() => setZoomMode("fitPage")}
                 >
                   {ui.zoomFit}
                 </button>
@@ -2699,11 +2858,6 @@ export default function ChineseDealerBrochure() {
                   100%
                 </button>
               </div>
-              <span className={styles.editingBadge}>
-                <i aria-hidden="true" />
-                {`${ui.editingPrefix} ${activeModelName}`}
-              </span>
-              <span className={styles.dimensionBadge}>{dimensionLabel}</span>
             </div>
           </div>
 
@@ -3125,6 +3279,13 @@ export default function ChineseDealerBrochure() {
               <span>{ui.mobileDownloadPdfDesc}</span>
             </button>
           </div>
+        </div>
+      ) : null}
+
+      {toastMessage ? (
+        <div className={styles.exportToast} role="status" aria-live="polite">
+          <span className={styles.exportToastDot} aria-hidden="true" />
+          <span>{toastMessage}</span>
         </div>
       ) : null}
     </main>
